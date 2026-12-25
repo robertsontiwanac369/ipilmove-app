@@ -142,7 +142,7 @@
           <form id="form-signin" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number or Email *</label>
-              <input id="signin-identifier" type="text" required placeholder="e.g., 0917 123 4567 or email@domain.com""e.g., 0917 123 4567 or email@domain.com"
+              <input id="signin-identifier" type="text" required placeholder="e.g., 0917 123 4567 or email@domain.com"
                 class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
             <div>
@@ -175,7 +175,7 @@
                 <span id="cust-otp-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not Verified</span>
               </div>
               <div class="flex gap-2">
-                <input id="reg-cust-phone" type="tel" required placeholder="0917 123 4567""0917 123 4567"
+                <input id="reg-cust-phone" type="tel" required placeholder="0917 123 4567"
                   class="flex-1 bg-slate-900 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
                 <button type="button" id="btn-cust-send-otp" onclick="window.sendPhoneOTP('customer')"
                   class="shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">Send OTP</button>
@@ -204,7 +204,6 @@
                   class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
               </div>
             </div>
-            <p id="reg-cust-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
             <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition">
               Register &amp; Start Booking
             </button>
@@ -236,7 +235,7 @@
                 <span id="rider-otp-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Not Verified</span>
               </div>
               <div class="flex gap-2">
-                <input id="reg-rider-phone" type="tel" required placeholder="0928 000 0000""0928 000 0000"
+                <input id="reg-rider-phone" type="tel" required placeholder="0928 000 0000"
                   class="flex-1 bg-slate-900 border border-slate-700/80 focus:border-orange-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
                 <button type="button" id="btn-rider-send-otp" onclick="window.sendPhoneOTP('rider')"
                   class="shrink-0 px-3.5 py-2.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold transition">Send OTP</button>
@@ -305,7 +304,6 @@
               </div>
             </div>
             <div id="rider-autoval-banner" class="hidden rounded-2xl p-3 text-xs font-semibold border"></div>
-            <p id="reg-rider-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
             <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-900/40 transition">
               Submit Rider Application
             </button>
@@ -319,7 +317,7 @@
         <span id="auth-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
         <span id="auth-sync-label">Connecting to Firebase...</span>
       </div>
-      <p class="text-[11px] text-slate-600">Ipil, Zamboanga Sibugay • IpilMove v3.8 Delivery Edition</p>
+      <p class="text-[11px] text-slate-600">Ipil, Zamboanga Sibugay • IpilMove v3.7 Delivery Edition</p>
     </footer>
   </div>
 
@@ -450,6 +448,24 @@
               </div>
             </div>
           </div>
+          <div id="ewallet-proof-box" class="hidden bg-slate-950 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">GCash / Maya Payment Proof</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Required</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Send your payment to <strong class="text-white">IpilMove Admin — 0905 707 0144</strong> (replace with your real number), then upload the receipt below. A rider will be dispatched once verified.
+          </p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Reference Number *</label>
+            <input id="payment-ref" type="text" placeholder="e.g., 100234567890" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Upload Screenshot / Receipt *</label>
+            <input id="payment-proof-file" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-cyan-500/20 file:text-cyan-300 cursor-pointer" />
+            <img id="preview-payment-proof" class="hidden mt-2 h-28 rounded-xl border border-slate-700 object-cover" alt="Payment proof preview" />
+          </div>
+        </div>
           <div class="bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5 text-xs">
             <div class="flex justify-between text-slate-400"><span>Distance (Haversine)</span><span id="calc-distance" class="font-bold text-white">0.00 km</span></div>
             <div class="flex justify-between text-slate-400"><span>Delivery Fee (₱35 base + ₱10/extra km)</span><span id="calc-delivery-fee" class="font-bold text-emerald-400">₱35.00</span></div>
@@ -507,6 +523,7 @@
       <div class="flex items-center gap-2">
         <button onclick="window.switchAdminTab('riders')" data-atab="riders" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Rider Queue</button>
         <button onclick="window.switchAdminTab('orders')" data-atab="orders" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">All Orders</button>
+        <button onclick="window.switchAdminTab('customers')" data-atab="customers" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Customers</button>
         <button onclick="window.logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Switch Role / Log Out</span><span class="sm:hidden">Log Out</span></button>
       </div>
     </header>
@@ -549,10 +566,35 @@
           </div>
         </div>
       </section>
+      <section id="admin-panel-customers" class="hidden space-y-4 animate-slide-up">
+      <div>
+        <h2 class="text-xl font-extrabold text-white">Customer Management</h2>
+        <p class="text-xs text-slate-400">Review uploaded valid IDs, grant Verified badges for ₱1,000+ COD, or blacklist repeat no-show accounts.</p>
+      </div>
+      <div id="admin-customers-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </section>
     </main>
   </div>
 
   <!-- MODALS -->
+  <!-- UNIVERSAL REUSABLE POP-UP CONFIRMATION CARD -->
+  <div id="modal-confirm" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div id="confirm-icon-wrap" class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+          <i id="confirm-icon" data-lucide="help-circle" class="w-6 h-6 text-emerald-400"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-white">Confirm Action</h3>
+        <p id="confirm-message" class="text-xs text-slate-400 leading-relaxed"></p>
+      </div>
+      <div id="confirm-details" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs space-y-1.5 text-slate-300"></div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="confirm-btn-cancel" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Cancel</button>
+        <button type="button" id="confirm-btn-ok" class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-chat" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md flex flex-col max-h-[82vh] shadow-2xl overflow-hidden animate-slide-up">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
@@ -649,23 +691,6 @@
     </div>
   </div>
 
-  <!-- REGISTRATION SUCCESS POPUP MODAL -->
-  <div id="modal-reg-success" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 text-center animate-slide-up">
-      <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto">
-        <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-400"></i>
-      </div>
-      <div>
-        <h3 id="reg-success-title" class="text-xl font-extrabold text-white">Registration Successful!</h3>
-        <p id="reg-success-sub" class="text-xs text-slate-400 mt-1">Welcome to IpilMove! Your customer account is ready.</p>
-      </div>
-      <div id="reg-success-details" class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-left space-y-1.5"></div>
-      <button id="reg-success-btn" type="button" onclick="window.closeModal('modal-reg-success')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
-        Start Booking Now
-      </button>
-    </div>
-  </div>
-
   <div id="toast" class="fixed top-5 right-5 z-[60] hidden bg-slate-800 border border-emerald-500/50 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i><span id="toast-msg">Done!</span>
   </div>
@@ -722,21 +747,81 @@
     let dropoffLatLng = { lat: 7.7896, lng: 122.5821, label: 'Sanito' };
     let bookingMap = null, pickupMarker = null, dropoffMarker = null, routeLine = null;
     let lastCreatedOrder = null, adminRiderFilter = 'Pending', rejectTargetRiderId = null, topupTargetRiderId = null, activeChatOrderId = null;
-    let regLicenseDataUrl = '', regOrcrDataUrl = '';
+    let regLicenseDataUrl = '', regOrcrDataUrl = '', paymentProofDataUrl = '';
     let firebaseAuth = null, db = null, usingCloud = false, recaptchaVerifier = null;
     let otpConfirmations = { customer: null, rider: null }, otpVerified = { customer: false, rider: false };
 
     function getSeedState() { return { riderSplit: 0.8, users: [], orders: [] }; }
-    function normalizeState(obj) {
-      return {
-        riderSplit: Number(obj?.riderSplit) || 0.8,
-        users: Array.isArray(obj?.users) ? obj.users : [],
-        orders: Array.isArray(obj?.orders) ? obj.orders : []
-      };
-    }
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function getRiderBalance(rider) { return Number(rider?.walletBalance || 0); }
     function getOrderCommission(order) { return Number((Number(order?.deliveryFee || 0) * (1 - Number(state.riderSplit || 0.8))).toFixed(2)); }
+
+    // -----------------------------------------------------------------------
+    // UNIVERSAL POP-UP CONFIRMATION CARD HELPER
+    // -----------------------------------------------------------------------
+    function showConfirm({
+      title = 'Confirm Action',
+      message = 'Are you sure you want to continue?',
+      detailsHtml = '',
+      confirmText = 'Confirm',
+      cancelText = 'Cancel',
+      variant = 'emerald', // 'emerald' | 'orange' | 'amber' | 'rose' | 'cyan'
+      icon = 'help-circle'
+    } = {}) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('modal-confirm');
+        const iconWrap = document.getElementById('confirm-icon-wrap');
+        const iconEl = document.getElementById('confirm-icon');
+        const titleEl = document.getElementById('confirm-title');
+        const msgEl = document.getElementById('confirm-message');
+        const detEl = document.getElementById('confirm-details');
+        const okBtn = document.getElementById('confirm-btn-ok');
+        const cancelBtn = document.getElementById('confirm-btn-cancel');
+
+        const styles = {
+          emerald: { wrap: 'bg-emerald-500/20 border-emerald-500/40', icon: 'text-emerald-400', btn: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' },
+          orange:  { wrap: 'bg-orange-500/20 border-orange-500/40',   icon: 'text-orange-400',  btn: 'bg-orange-500 hover:bg-orange-400 text-slate-950' },
+          amber:   { wrap: 'bg-amber-500/20 border-amber-500/40',     icon: 'text-amber-400',   btn: 'bg-amber-500 hover:bg-amber-400 text-slate-950' },
+          rose:    { wrap: 'bg-rose-500/20 border-rose-500/40',       icon: 'text-rose-400',    btn: 'bg-rose-500 hover:bg-rose-400 text-slate-950' },
+          cyan:    { wrap: 'bg-cyan-500/20 border-cyan-500/40',       icon: 'text-cyan-400',    btn: 'bg-cyan-500 hover:bg-cyan-400 text-slate-950' }
+        };
+        const st = styles[variant] || styles.emerald;
+
+        iconWrap.className = `w-12 h-12 rounded-2xl border flex items-center justify-center ${st.wrap}`;
+        iconWrap.innerHTML = `<i id="confirm-icon" data-lucide="${icon}" class="w-6 h-6 ${st.icon}"></i>`;
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+
+        if (detailsHtml) {
+          detEl.innerHTML = detailsHtml;
+          detEl.classList.remove('hidden');
+        } else {
+          detEl.innerHTML = '';
+          detEl.classList.add('hidden');
+        }
+
+        okBtn.textContent = confirmText;
+        okBtn.className = `py-2.5 px-4 rounded-xl text-xs font-extrabold transition ${st.btn}`;
+        cancelBtn.textContent = cancelText;
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        modal.onclick = (e) => { if (e.target === modal) cleanup(false); };
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      });
+    }
 
     function deductCommissionForOrder(order) {
       if (!order || order.commissionDeducted || !order.riderId) return false;
@@ -753,27 +838,12 @@
 
     function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); } }
     function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        state = raw ? normalizeState(JSON.parse(raw)) : getSeedState();
-        if (!raw) saveLocal();
-      } catch { state = getSeedState(); }
+      try { const raw = localStorage.getItem(STORAGE_KEY); state = raw ? JSON.parse(raw) : getSeedState(); if (!raw) saveLocal(); }
+      catch { state = getSeedState(); }
     }
     async function syncStateToCloud() {
       saveLocal();
-      if (usingCloud && db) {
-        try { await setDoc(doc(db, 'ipilmove', 'state'), state); }
-        catch (err) { console.warn('Firestore write:', err.message); }
-      }
-    }
-
-    function mergeById(remoteArr, localArr) {
-      const map = new Map();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => { if (item?.id) map.set(item.id, item); });
-      (Array.isArray(localArr) ? localArr : []).forEach(item => {
-        if (item?.id && !map.has(item.id)) map.set(item.id, item);
-      });
-      return Array.from(map.values());
+      if (usingCloud && db) { try { await setDoc(doc(db, 'ipilmove', 'state'), state); } catch (err) { console.warn('Firestore write:', err.message); } }
     }
 
     function initFirebase() {
@@ -783,17 +853,10 @@
         firebaseAuth = getAuth(app); db = getFirestore(app); usingCloud = true;
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-        if (label) label.textContent = 'IpilMove Cloud';
+        if (label) label.textContent = 'IpilMove';
         onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
           if (snap.exists()) {
-            const remote = normalizeState(snap.data());
-            // Safely merge so freshly registered local accounts/orders aren't wiped by stale snapshots
-            state = {
-              riderSplit: remote.riderSplit,
-              users: mergeById(remote.users, state.users),
-              orders: mergeById(remote.orders, state.orders)
-            };
-            saveLocal();
+            state = snap.data(); saveLocal();
             if (currentUser && currentUser.role !== 'admin') {
               const fresh = state.users.find(u => u.id === currentUser.id);
               if (fresh) currentUser = fresh;
@@ -801,8 +864,7 @@
             renderActiveScreen();
             if (activeChatOrderId) renderChatMessages();
           } else { syncStateToCloud(); }
-        }, (err) => {
-          console.warn('Firestore snapshot:', err.message);
+        }, () => {
           if (label) label.textContent = 'Local Mode';
           if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         });
@@ -830,7 +892,7 @@
       const btnEl = document.getElementById(isCust ? 'btn-cust-send-otp' : 'btn-rider-send-otp');
       const e164 = toE164PH(phoneInput.value);
       if (!e164.startsWith('+639') || e164.length !== 13) {
-        msgEl.textContent = 'Enter a valid PH mobile number (e.g., 0917 123 4567).''Enter a valid PH mobile number (e.g., 0917 123 4567).';
+        msgEl.textContent = 'Enter a valid PH mobile number (e.g., 0917 123 4567).';
         msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return;
       }
       if (!firebaseAuth) { msgEl.textContent = 'Firebase Auth not ready.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return; }
@@ -850,7 +912,6 @@
       const msgEl = document.getElementById(isCust ? 'cust-otp-msg' : 'rider-otp-msg');
       const badgeEl = document.getElementById(isCust ? 'cust-otp-badge' : 'rider-otp-badge');
       const boxEl = document.getElementById(isCust ? 'cust-otp-box' : 'rider-otp-box');
-      const errEl = document.getElementById(isCust ? 'reg-cust-error' : 'reg-rider-error');
       if (!otpConfirmations[role]) { msgEl.textContent = 'Tap "Send OTP" first.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return; }
       if (code.length !== 6) { msgEl.textContent = 'Enter the 6-digit code.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return; }
       try {
@@ -858,7 +919,6 @@
         otpVerified[role] = true; badgeEl.textContent = '✓ Verified';
         badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         boxEl.classList.add('hidden'); msgEl.textContent = 'Mobile number verified!'; msgEl.className = 'text-[11px] font-semibold text-emerald-400'; msgEl.classList.remove('hidden');
-        if (errEl) errEl.classList.add('hidden');
         showToast('Phone number verified!');
       } catch { msgEl.textContent = 'Invalid or expired OTP code.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); }
     };
@@ -890,19 +950,8 @@
       });
     }
     function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2600); }
-    window.closeModal = id => { const m = document.getElementById(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
+    window.closeModal = id => { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); };
     window.openLightbox = (title, src) => { document.getElementById('lightbox-title').textContent = title; document.getElementById('lightbox-img').src = src; const m = document.getElementById('modal-lightbox'); m.classList.remove('hidden'); m.classList.add('flex'); lucide.createIcons(); };
-
-    function openRegistrationSuccessModal({ title, subtitle, detailsHtml, btnLabel }) {
-      document.getElementById('reg-success-title').textContent = title;
-      document.getElementById('reg-success-sub').textContent = subtitle;
-      document.getElementById('reg-success-details').innerHTML = detailsHtml;
-      document.getElementById('reg-success-btn').textContent = btnLabel || 'Continue';
-      const regModal = document.getElementById('modal-reg-success');
-      regModal.classList.remove('hidden');
-      regModal.classList.add('flex');
-      if (window.lucide) lucide.createIcons();
-    }
 
     // IN-APP ORDER CHAT
     window.openChatModal = orderId => {
@@ -928,7 +977,7 @@
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
-    document.getElementById('form-chat-send').addEventListener('submit', e => {
+    document.getElementById('form-chat-send').addEventListener('submit', async e => {
       e.preventDefault();
       if (!activeChatOrderId || !currentUser) return;
       const input = document.getElementById('chat-input'), text = input.value.trim();
@@ -937,7 +986,7 @@
       if (!o) return;
       if (!Array.isArray(o.messages)) o.messages = [];
       o.messages.push({ id: 'm-' + Date.now(), senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.role, text, date: new Date().toISOString() });
-      input.value = ''; saveLocal(); renderChatMessages(); syncStateToCloud();
+      input.value = ''; renderChatMessages(); await syncStateToCloud();
     });
 
     // AUTH & ROUTING
@@ -966,7 +1015,20 @@
       } else if (currentUser.role === 'rider') { showOnlyScreen('screen-rider'); renderRiderDashboard(); }
       else if (currentUser.role === 'admin') { showOnlyScreen('screen-admin'); renderAdminDashboard(); }
     }
-    window.logout = () => { currentUser = null; activeChatOrderId = null; localStorage.removeItem(SESSION_KEY); showOnlyScreen('screen-auth'); window.setAuthTab('signin'); };
+
+    // Confirmed Log Out
+    window.logout = async () => {
+      const ok = await showConfirm({
+        title: 'Log Out?',
+        message: 'Are you sure you want to log out or switch roles?',
+        confirmText: 'Yes, Log Out',
+        variant: 'rose',
+        icon: 'log-out'
+      });
+      if (!ok) return;
+      currentUser = null; activeChatOrderId = null; localStorage.removeItem(SESSION_KEY); showOnlyScreen('screen-auth'); window.setAuthTab('signin');
+    };
+
     window.openAdminModal = () => { document.getElementById('admin-login-error').classList.add('hidden'); const m = document.getElementById('modal-admin-login'); m.classList.remove('hidden'); m.classList.add('flex'); };
     document.getElementById('form-admin-login').addEventListener('submit', e => {
       e.preventDefault();
@@ -978,89 +1040,96 @@
       e.preventDefault();
       const iden = document.getElementById('signin-identifier').value.trim().toLowerCase(), pass = document.getElementById('signin-password').value, errEl = document.getElementById('signin-error');
       if (iden === 'admin@ipilmove.ph' && pass === 'ipilmove2026') { currentUser = { id: 'admin-root', role: 'admin', name: 'IpilMove Admin', email: iden }; localStorage.setItem(SESSION_KEY, JSON.stringify({ id: 'admin-root', role: 'admin' })); errEl.classList.add('hidden'); renderActiveScreen(); return; }
-      const usersList = Array.isArray(state.users) ? state.users : [];
-      const found = usersList.find(u => ((u.phone || '').replace(/\s+/g,'').toLowerCase() === iden.replace(/\s+/g,'') || (u.email || '').toLowerCase() === iden) && u.password === pass);
+      const found = state.users.find(u => ((u.phone || '').replace(/\s+/g,'').toLowerCase() === iden.replace(/\s+/g,'') || (u.email || '').toLowerCase() === iden) && u.password === pass);
       if (!found) { errEl.textContent = 'Account not found or wrong password.'; errEl.classList.remove('hidden'); return; }
+if (found.isBlacklisted) {
+      errEl.textContent = 'This phone number has been blacklisted. Contact IpilMove Admin.';
+      errEl.classList.remove('hidden');
+      return;
+    }      
       errEl.classList.add('hidden'); currentUser = found; localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, role: found.role })); renderActiveScreen();
     });
-
-    // CUSTOMER REGISTRATION (Immediate local state + confirmation modal + non-blocking cloud sync)
-    document.getElementById('form-reg-customer').addEventListener('submit', e => {
+document.getElementById('form-reg-customer').addEventListener('submit', async e => {
       e.preventDefault();
-      const errEl = document.getElementById('reg-cust-error');
-      errEl.classList.add('hidden');
-
       if (!otpVerified.customer) {
         const msgEl = document.getElementById('cust-otp-msg');
         msgEl.textContent = 'Please verify your mobile number via SMS OTP first.';
         msgEl.className = 'text-[11px] font-semibold text-rose-400';
         msgEl.classList.remove('hidden');
-        errEl.textContent = 'Please tap "Send OTP" and verify your mobile number before registering.';
-        errEl.classList.remove('hidden');
-        showToast('Please verify your phone via OTP first.');
+        document.getElementById('reg-cust-phone').focus();
         return;
       }
+      const name = document.getElementById('reg-cust-name').value.trim();
+      const phone = document.getElementById('reg-cust-phone').value.trim();
+      const email = document.getElementById('reg-cust-email').value.trim();
+      const barangay = document.getElementById('reg-cust-barangay').value;
 
-      if (!Array.isArray(state.users)) state.users = [];
+      const ok = await showConfirm({
+        title: 'Confirm Registration',
+        message: 'Please review your account details before creating your customer account.',
+        detailsHtml: `
+          <div class="flex justify-between"><span class="text-slate-400">Name</span><span class="font-bold text-white">${escapeHtml(name)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Phone</span><span class="font-semibold text-white">${escapeHtml(phone)} ${otpVerified.customer ? '✓' : ''}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Email</span><span class="font-semibold text-white">${escapeHtml(email || '—')}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Barangay</span><span class="font-semibold text-emerald-400">${escapeHtml(barangay)}</span></div>
+        `,
+        confirmText: 'Create Account',
+        variant: 'emerald',
+        icon: 'user-check'
+      });
+      if (!ok) return;
 
-      const phoneVal = document.getElementById('reg-cust-phone').value.trim();
-      const emailVal = document.getElementById('reg-cust-email').value.trim();
-      const cleanPhone = phoneVal.replace(/\s+/g, '');
-
-      if (state.users.some(u => (u.phone || '').replace(/\s+/g, '') === cleanPhone)) {
-        showToast('This phone number is already registered. Please Sign In.');
-        window.setAuthTab('signin');
-        document.getElementById('signin-identifier').value = phoneVal;
-        return;
-      }
-
-      const newUser = {
-        id: 'cust-' + Date.now(),
-        role: 'customer',
-        name: document.getElementById('reg-cust-name').value.trim(),
-        phone: phoneVal,
-        email: emailVal,
-        barangay: document.getElementById('reg-cust-barangay').value,
-        password: document.getElementById('reg-cust-password').value,
-        phoneVerified: otpVerified.customer,
-        status: 'Active',
-        createdAt: new Date().toISOString()
-      };
-
-      // 1. Save locally & transition to Customer Dashboard immediately
-      state.users.unshift(newUser);
+const newUser = {
+      id: 'cust-' + Date.now(),
+      role: 'customer',
+      name,
+      phone,
+      email,
+      barangay,
+      password: document.getElementById('reg-cust-password').value,
+      phoneVerified: otpVerified.customer,
+      status: 'Active',
+      isVerified: false,
+      idPhoto: '',
+      idStatus: '',
+      cancelCount: 0,
+      isBlacklisted: false,
+      createdAt: new Date().toISOString()
+    };
+state.users.unshift(newUser);
       saveLocal();
-      currentUser = newUser;
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: newUser.id, role: 'customer' }));
 
-      // Pre-set default drop-off pin to customer's chosen barangay
-      const defaultBrgy = BARANGAYS.find(b => b.name === newUser.barangay);
-      if (defaultBrgy) {
-        dropoffLatLng = { lat: defaultBrgy.lat, lng: defaultBrgy.lng, label: defaultBrgy.name };
-        dropoffMarker?.setLatLng([defaultBrgy.lat, defaultBrgy.lng]);
-      }
-
+      // Reset the customer form & OTP state
       document.getElementById('form-reg-customer').reset();
       otpVerified.customer = false;
-      renderActiveScreen();
+      document.getElementById('cust-otp-msg')?.classList.add('hidden');
 
-      // 2. Show Registration Confirmation Popup Modal + Toast
-      openRegistrationSuccessModal({
-        title: 'Registration Successful!',
-        subtitle: `Welcome to IpilMove, ${newUser.name}! Your customer account is verified and ready.`,
+      // Show success confirmation card immediately without waiting on cloud sync
+      await new Promise(r => setTimeout(r, 120));
+      await showConfirm({
+        title: 'Account Created!',
+        message: 'Your customer account has been registered. You can now sign in to start booking.',
         detailsHtml: `
-          <div class="flex justify-between"><span class="text-slate-400">Name</span><span class="font-bold text-white">${escapeHtml(newUser.name)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Phone</span><span class="font-semibold text-emerald-400">${escapeHtml(newUser.phone)} ✓</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Default Barangay</span><span class="font-semibold text-white">${escapeHtml(newUser.barangay)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Name</span><span class="font-bold text-white">${escapeHtml(name)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Phone</span><span class="font-semibold text-white">${escapeHtml(phone)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Barangay</span><span class="font-semibold text-emerald-400">${escapeHtml(barangay)}</span></div>
         `,
-        btnLabel: 'Start Booking Now'
+        confirmText: 'Go to Sign In',
+        cancelText: 'Close',
+        variant: 'emerald',
+        icon: 'check-circle-2'
       });
-      showToast('Customer account registered!');
 
-      // 3. Sync to Firebase Firestore in the background
+      // Sync to Firebase in the background
       syncStateToCloud();
-    });
 
+      // Return to the main Sign In page
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      showOnlyScreen('screen-auth');
+      window.setAuthTab('signin');
+      showToast('Account created! Please sign in.');
+    });
     function updateRiderAutoValidationUI() {
       const licExp = document.getElementById('reg-license-exp').value, orExp = document.getElementById('reg-orcr-exp').value;
       const licVal = evaluateExpiry(licExp), orcrVal = evaluateExpiry(orExp);
@@ -1076,89 +1145,97 @@
     document.getElementById('reg-orcr-exp').addEventListener('change', updateRiderAutoValidationUI);
     document.getElementById('reg-license-file').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; regLicenseDataUrl = await compressImageFile(f); const img = document.getElementById('preview-license'); img.src = regLicenseDataUrl; img.classList.remove('hidden'); });
     document.getElementById('reg-orcr-file').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; regOrcrDataUrl = await compressImageFile(f); const img = document.getElementById('preview-orcr'); img.src = regOrcrDataUrl; img.classList.remove('hidden'); });
+document.getElementById('form-reg-rider').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!otpVerified.rider) {
+    const msgEl = document.getElementById('rider-otp-msg');
+    msgEl.textContent = 'Please verify your mobile number via SMS OTP first.';
+    msgEl.className = 'text-[11px] font-semibold text-rose-400';
+    msgEl.classList.remove('hidden');
+    document.getElementById('reg-rider-phone').focus();
+    return;
+  }
+  const name = document.getElementById('reg-rider-name').value.trim();
+  const phone = document.getElementById('reg-rider-phone').value.trim();
+  const vehicleType = document.getElementById('reg-rider-vehicle').value;
+  const plateNumber = document.getElementById('reg-rider-plate').value.trim().toUpperCase();
+  const licExp = document.getElementById('reg-license-exp').value;
+  const orcrExp = document.getElementById('reg-orcr-exp').value;
 
-    // RIDER REGISTRATION (Immediate local state + confirmation modal + non-blocking cloud sync)
-    document.getElementById('form-reg-rider').addEventListener('submit', e => {
-      e.preventDefault();
-      const errEl = document.getElementById('reg-rider-error');
-      errEl.classList.add('hidden');
+  const okConfirm = await showConfirm({
+    title: 'Submit Rider Application?',
+    message: 'Please confirm your details and uploaded documents before submitting for admin review.',
+    detailsHtml: `
+      <div class="flex justify-between"><span class="text-slate-400">Name</span><span class="font-bold text-white">${escapeHtml(name)}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Phone</span><span class="font-semibold text-white">${escapeHtml(phone)} ${otpVerified.rider ? '✓' : ''}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Vehicle / Plate</span><span class="font-semibold text-orange-400">${escapeHtml(vehicleType)} • ${escapeHtml(plateNumber)}</span></div>
+    `,
+    confirmText: 'Submit Application',
+    variant: 'orange',
+    icon: 'bike'
+  });
+  if (!okConfirm) return;
 
-      if (!otpVerified.rider) {
-        const msgEl = document.getElementById('rider-otp-msg');
-        msgEl.textContent = 'Please verify your mobile number via SMS OTP first.';
-        msgEl.className = 'text-[11px] font-semibold text-rose-400';
-        msgEl.classList.remove('hidden');
-        errEl.textContent = 'Please tap "Send OTP" and verify your mobile number before submitting.';
-        errEl.classList.remove('hidden');
-        showToast('Please verify your phone via OTP first.');
-        return;
-      }
+  const ok = evaluateExpiry(licExp).code !== 'expired' && evaluateExpiry(orcrExp).code !== 'expired';
+  const newRider = {
+    id: 'rider-' + Date.now(),
+    role: 'rider',
+    name,
+    phone,
+    email: document.getElementById('reg-rider-email').value.trim(),
+    password: document.getElementById('reg-rider-password').value,
+    phoneVerified: otpVerified.rider,
+    vehicleType,
+    plateNumber,
+    licenseNumber: document.getElementById('reg-license-num').value.trim().toUpperCase(),
+    licenseExp: licExp,
+    licensePhoto: regLicenseDataUrl,
+    orcrExp: orcrExp,
+    orcrPhoto: regOrcrDataUrl,
+    status: ok ? 'Pending Verification' : 'Action Needed / Expired',
+    isOnline: false,
+    walletBalance: 0,
+    walletHistory: [],
+    adminNote: ok ? '' : 'Expired document date.',
+    createdAt: new Date().toISOString()
+  };
+state.users.unshift(newRider);
+  saveLocal();
 
-      if (!Array.isArray(state.users)) state.users = [];
+  // Reset the rider form & OTP state so it's clean for the next applicant
+  document.getElementById('form-reg-rider').reset();
+  otpVerified.rider = false;
+  regLicenseDataUrl = '';
+  regOrcrDataUrl = '';
+  document.getElementById('preview-license')?.classList.add('hidden');
+  document.getElementById('preview-orcr')?.classList.add('hidden');
+  document.getElementById('rider-autoval-banner')?.classList.add('hidden');
 
-      const phoneVal = document.getElementById('reg-rider-phone').value.trim();
-      const cleanPhone = phoneVal.replace(/\s+/g, '');
-      if (state.users.some(u => (u.phone || '').replace(/\s+/g, '') === cleanPhone)) {
-        showToast('This phone number is already registered. Please Sign In.');
-        window.setAuthTab('signin');
-        document.getElementById('signin-identifier').value = phoneVal;
-        return;
-      }
+  // Show success pop-up immediately without waiting on cloud sync
+  await new Promise(r => setTimeout(r, 120));
+  await showConfirm({
+    title: 'Application Submitted Successfully!',
+    message: 'Your rider application has been submitted for admin review. You will be redirected back to the main Sign In page.',
+    detailsHtml: `
+      <div class="flex justify-between"><span class="text-slate-400">Applicant</span><span class="font-bold text-white">${escapeHtml(name)}</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Status</span><span class="font-bold text-emerald-400">${escapeHtml(newRider.status)}</span></div>
+    `,
+    confirmText: 'Back to Sign In',
+    cancelText: 'Close',
+    variant: 'emerald',
+    icon: 'check-circle-2'
+  });
 
-      const licExp = document.getElementById('reg-license-exp').value, orcrExp = document.getElementById('reg-orcr-exp').value;
-      const ok = evaluateExpiry(licExp).code !== 'expired' && evaluateExpiry(orcrExp).code !== 'expired';
-      const newRider = {
-        id: 'rider-' + Date.now(),
-        role: 'rider',
-        name: document.getElementById('reg-rider-name').value.trim(),
-        phone: phoneVal,
-        email: document.getElementById('reg-rider-email').value.trim(),
-        password: document.getElementById('reg-rider-password').value,
-        phoneVerified: otpVerified.rider,
-        vehicleType: document.getElementById('reg-rider-vehicle').value,
-        plateNumber: document.getElementById('reg-rider-plate').value.trim().toUpperCase(),
-        licenseNumber: document.getElementById('reg-license-num').value.trim().toUpperCase(),
-        licenseExp: licExp,
-        licensePhoto: regLicenseDataUrl,
-        orcrExp: orcrExp,
-        orcrPhoto: regOrcrDataUrl,
-        status: ok ? 'Pending Verification' : 'Action Needed / Expired',
-        isOnline: false,
-        walletBalance: 0,
-        walletHistory: [],
-        adminNote: ok ? '' : 'Expired document date.',
-        createdAt: new Date().toISOString()
-      };
+  // Sync to Firebase in the background
+  syncStateToCloud();
 
-      // 1. Save locally & transition to Rider Portal immediately
-      state.users.unshift(newRider);
-      saveLocal();
-      currentUser = newRider;
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: newRider.id, role: 'rider' }));
-
-      document.getElementById('form-reg-rider').reset();
-      document.getElementById('preview-license').classList.add('hidden');
-      document.getElementById('preview-orcr').classList.add('hidden');
-      regLicenseDataUrl = ''; regOrcrDataUrl = '';
-      otpVerified.rider = false;
-      renderActiveScreen();
-
-      // 2. Show Rider Application Confirmation Popup Modal + Toast
-      openRegistrationSuccessModal({
-        title: 'Rider Application Submitted!',
-        subtitle: `Thank you, ${newRider.name}! Your documents have been queued for IpilMove Admin review.`,
-        detailsHtml: `
-          <div class="flex justify-between"><span class="text-slate-400">Rider</span><span class="font-bold text-white">${escapeHtml(newRider.name)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Vehicle / Plate</span><span class="font-semibold text-white">${escapeHtml(newRider.vehicleType)} • ${escapeHtml(newRider.plateNumber)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Status</span><span class="font-bold text-amber-400">${escapeHtml(newRider.status)}</span></div>
-        `,
-        btnLabel: 'Go to Rider Portal'
-      });
-      showToast('Rider application submitted!');
-
-      // 3. Sync to Firebase Firestore in the background
-      syncStateToCloud();
-    });
+  // Return to the main Sign In page
+  currentUser = null;
+  localStorage.removeItem(SESSION_KEY);
+  showOnlyScreen('screen-auth');
+  window.setAuthTab('signin');
+  showToast('Application submitted successfully!');
+});
 
     // CUSTOMER MAP SEARCH & BOOKING
     window.switchCustTab = tab => {
@@ -1259,12 +1336,81 @@
     }
     window.selectService = id => { selectedService = SERVICES.find(s => s.id === id) || SERVICES[0]; renderServiceCards(); calculateLivePricing(); };
     document.getElementById('item-budget').addEventListener('input', calculateLivePricing);
-    document.getElementById('booking-form').addEventListener('submit', e => {
+document.querySelectorAll('input[name="payment"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const isEwallet = radio.value !== 'COD';
+      document.getElementById('ewallet-proof-box').classList.toggle('hidden', !isEwallet);
+    });
+  });
+  document.getElementById('payment-proof-file').addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    paymentProofDataUrl = await compressImageFile(f);
+    const img = document.getElementById('preview-payment-proof');
+    img.src = paymentProofDataUrl;
+    img.classList.remove('hidden');
+  });
+    // Confirmed Place Order
+    document.getElementById('booking-form').addEventListener('submit', async e => {
       e.preventDefault();
-      if (!Array.isArray(state.orders)) state.orders = [];
       const { km, fee, budget } = calculateLivePricing();
       const landmarkNote = document.getElementById('landmark-note').value.trim();
+      const payment = document.querySelector('input[name="payment"]:checked')?.value || 'COD';
+// Block blacklisted customers
+    if (currentUser.isBlacklisted) {
+      await showConfirm({
+        title: 'Account Restricted',
+        message: 'Your account has been restricted due to repeated cancellations or no-shows. Please contact IpilMove Admin.',
+        confirmText: 'Okay',
+        cancelText: 'Close',
+        variant: 'rose',
+        icon: 'shield-alert'
+      });
+      return;
+    }
 
+    // High-value COD / Pabili protection (₱1,000+)
+    const isHighValueCOD = payment === 'COD' && budget >= 1000;
+    if (isHighValueCOD && !currentUser.isVerified) {
+      const goVerify = await showConfirm({
+        title: 'High-Value COD Limit (₱1,000+)',
+        message: 'For COD orders of ₱1,000 or more, please pay via GCash/Maya or verify your account with a valid ID to protect our riders.',
+        confirmText: 'Upload Valid ID',
+        cancelText: 'Switch to GCash/Maya',
+        variant: 'amber',
+        icon: 'id-card'
+      });
+      if (goVerify) window.triggerCustomerIdUpload();
+      return;
+    }
+      const ok = await showConfirm({
+        title: 'Confirm Your Order',
+        message: 'Please review your delivery details before dispatching a rider.',
+        detailsHtml: `
+          <div class="flex justify-between"><span class="text-slate-400">Service</span><span class="font-bold text-white">${selectedService.name}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Route</span><span class="font-semibold text-white text-right">${escapeHtml(pickupLatLng.label)} → ${escapeHtml(dropoffLatLng.label)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Distance / Fee</span><span class="font-bold text-emerald-400">${km} km • ${formatPHP(fee)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Total Estimate</span><span class="font-extrabold text-orange-400">${formatPHP(fee + budget)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Payment</span><span class="font-semibold text-white">${payment}</span></div>
+        `,
+        confirmText: 'Place Order',
+        variant: 'emerald',
+        icon: 'send'
+      });
+      if (!ok) return;
+const isEwallet = payment !== 'COD';
+    const paymentRef = document.getElementById('payment-ref').value.trim();
+    if (isEwallet && (!paymentRef || !paymentProofDataUrl)) {
+      await showConfirm({
+        title: 'Payment Proof Required',
+        message: `Please enter your ${payment} reference number and upload your payment screenshot before placing the order.`,
+        confirmText: 'Okay',
+        cancelText: 'Close',
+        variant: 'amber',
+        icon: 'receipt'
+      });
+      return;
+    }
       const order = {
         id: 'IMV-' + Math.floor(1000 + Math.random() * 9000),
         createdAt: new Date().toISOString(),
@@ -1279,15 +1425,16 @@
         distanceKm: km,
         deliveryFee: fee,
         budget,
-        payment: document.querySelector('input[name="payment"]:checked')?.value || 'COD',
-        status: 'Pending',
+        payment,
+        status: isEwallet ? 'Awaiting Payment' : 'Pending',
+        paymentRef: isEwallet ? paymentRef : '',
+        paymentProof: isEwallet ? paymentProofDataUrl : '',
         riderId: '',
         riderName: '',
         messages: [],
         commissionDeducted: false
       };
 
-      // 1. Save locally & show confirmation modal IMMEDIATELY
       state.orders.unshift(order);
       saveLocal();
       lastCreatedOrder = order;
@@ -1305,13 +1452,32 @@
       m.classList.add('flex');
       showToast(`Order ${order.id} placed successfully!`);
       document.getElementById('booking-form').reset();
+      paymentProofDataUrl = '';
+      document.getElementById('preview-payment-proof')?.classList.add('hidden');
+      document.getElementById('ewallet-proof-box')?.classList.add('hidden');
       calculateLivePricing();
       if (window.lucide) lucide.createIcons();
 
-      // 2. Sync to Firebase in the background
       syncStateToCloud();
     });
-
+window.triggerCustomerIdUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file);
+      const u = state.users.find(x => x.id === currentUser.id);
+      if (u) {
+        u.idPhoto = dataUrl;
+        u.idStatus = 'Pending';
+        await syncStateToCloud();
+        showToast('Valid ID submitted! Admin will verify it soon.');
+      }
+    };
+    input.click();
+  };
     window.copyMessengerOrder = () => {
       if (!lastCreatedOrder) return; const o = lastCreatedOrder;
       const ta = document.createElement('textarea');
@@ -1321,8 +1487,7 @@
       document.body.removeChild(ta);
     };
     function renderCustomerOrders() {
-      const ordersList = Array.isArray(state.orders) ? state.orders : [];
-      const myOrders = ordersList.filter(o => o.customerId === currentUser.id), c = document.getElementById('cust-orders-list');
+      const myOrders = state.orders.filter(o => o.customerId === currentUser.id), c = document.getElementById('cust-orders-list');
       if (!myOrders.length) { c.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No orders yet.</div>`; return; }
       c.innerHTML = myOrders.map(o => {
         const idx = STATUS_FLOW.indexOf(o.status), mc = Array.isArray(o.messages) ? o.messages.length : 0;
@@ -1341,10 +1506,10 @@
     }
 
     // RIDER DASHBOARD
-    window.toggleRiderOnline = () => {
+    window.toggleRiderOnline = async () => {
       if (!currentUser || currentUser.role !== 'rider') return;
       currentUser.isOnline = !currentUser.isOnline; const u = state.users.find(x => x.id === currentUser.id); if (u) u.isOnline = currentUser.isOnline;
-      saveLocal(); renderRiderDashboard(); syncStateToCloud();
+      await syncStateToCloud(); renderRiderDashboard();
     };
     window.toggleWalletHistory = () => document.getElementById('rider-wallet-history')?.classList.toggle('hidden');
     function renderRiderDashboard() {
@@ -1357,9 +1522,8 @@
       onlineBtn.className = rider.isOnline ? 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-500 text-slate-950 transition' : 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 transition';
       onlineBtn.innerHTML = `<span class="w-2 h-2 rounded-full ${rider.isOnline ? 'bg-slate-950' : 'bg-slate-500'}"></span> ${rider.isOnline ? 'ONLINE' : 'OFFLINE'}`;
       const split = state.riderSplit || 0.8, walletBal = getRiderBalance(rider), wh = Array.isArray(rider.walletHistory) ? rider.walletHistory.slice(0, 5) : [];
-      const ordersList = Array.isArray(state.orders) ? state.orders : [];
-      const myDelivered = ordersList.filter(o => o.riderId === rider.id && o.status === 'Delivered'), totalFares = myDelivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
-      const myActive = ordersList.filter(o => o.riderId === rider.id && o.status !== 'Delivered'), available = ordersList.filter(o => o.status === 'Pending');
+      const myDelivered = state.orders.filter(o => o.riderId === rider.id && o.status === 'Delivered'), totalFares = myDelivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
+      const myActive = state.orders.filter(o => o.riderId === rider.id && o.status !== 'Delivered'), available = state.orders.filter(o => o.status === 'Pending');
       wrap.innerHTML = `
         <div class="rounded-3xl p-4 sm:p-5 border ${walletBal < 20 ? 'bg-rose-950/30 border-rose-500/40' : 'bg-gradient-to-br from-slate-900 to-emerald-950/40 border-emerald-500/40'} space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl ${walletBal<20?'bg-rose-500/20 text-rose-300':'bg-emerald-500/20 text-emerald-300'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-6 h-6"></i></div><div><p class="text-[11px] font-bold uppercase tracking-wider ${walletBal<20?'text-rose-300':'text-emerald-300'}">Credit Wallet Balance</p><p class="text-2xl font-extrabold text-white">${formatPHP(walletBal)}</p></div></div><button type="button" onclick="window.toggleWalletHistory()" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i> History</button></div>
@@ -1380,25 +1544,60 @@
         </div>`;
       lucide.createIcons();
     }
-    window.riderAcceptOrder = orderId => {
+
+    // Confirmed Accept Order
+    window.riderAcceptOrder = async orderId => {
       const o = state.orders.find(x => x.id === orderId); if (!o || o.status !== 'Pending') return;
       const r = state.users.find(u => u.id === currentUser.id) || currentUser;
-      if (getRiderBalance(r) < getOrderCommission(o)) { showToast('Low wallet balance.'); return; }
-      o.status = 'Accepted'; o.riderId = r.id; o.riderName = r.name;
-      saveLocal(); showToast(`Accepted ${orderId}!`); renderRiderDashboard(); syncStateToCloud();
+      const comm = getOrderCommission(o);
+      if (getRiderBalance(r) < comm) { showToast('Low wallet balance.'); return; }
+
+      const ok = await showConfirm({
+        title: `Accept ${o.id}?`,
+        message: 'Confirm accepting this delivery request.',
+        detailsHtml: `
+          <div class="flex justify-between"><span class="text-slate-400">Service</span><span class="font-bold text-white">${o.service}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Route</span><span class="font-semibold text-white text-right">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Your Earnings</span><span class="font-extrabold text-emerald-400">${formatPHP(o.deliveryFee * (state.riderSplit || 0.8))}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Platform Fee</span><span class="font-bold text-orange-400">${formatPHP(comm)}</span></div>
+        `,
+        confirmText: 'Accept Order',
+        variant: 'orange',
+        icon: 'bike'
+      });
+      if (!ok) return;
+
+      o.status = 'Accepted'; o.riderId = r.id; o.riderName = r.name; await syncStateToCloud(); showToast(`Accepted ${orderId}!`); renderRiderDashboard();
     };
-    window.riderAdvanceOrder = (orderId, next) => {
+
+    // Confirmed Advance Order Status
+    window.riderAdvanceOrder = async (orderId, next) => {
       const o = state.orders.find(x => x.id === orderId); if (!o) return;
-      o.status = next; if (next === 'Delivered') deductCommissionForOrder(o);
-      saveLocal(); showToast(`${orderId} → ${next}`); renderRiderDashboard(); syncStateToCloud();
+      const comm = getOrderCommission(o);
+      const isDelivered = next === 'Delivered';
+
+      const ok = await showConfirm({
+        title: `Mark as "${next}"?`,
+        message: isDelivered
+          ? `Confirm that order ${o.id} has been delivered to ${o.customerName}. A platform fee of ${formatPHP(comm)} will be deducted from your wallet.`
+          : `Update order ${o.id} status from "${o.status}" to "${next}"?`,
+        confirmText: isDelivered ? 'Complete Delivery' : `Mark ${next}`,
+        variant: 'emerald',
+        icon: isDelivered ? 'check-circle-2' : 'arrow-right-circle'
+      });
+      if (!ok) return;
+
+      o.status = next; if (isDelivered) deductCommissionForOrder(o);
+      await syncStateToCloud(); showToast(`${orderId} → ${next}`); renderRiderDashboard();
     };
 
     // ADMIN DASHBOARD
-    window.switchAdminTab = tab => {
-      document.getElementById('admin-panel-riders').classList.toggle('hidden', tab !== 'riders');
-      document.getElementById('admin-panel-orders').classList.toggle('hidden', tab !== 'orders');
-      document.querySelectorAll('.admin-top-tab').forEach(b => b.className = b.dataset.atab === tab ? 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition' : 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition');
-    };
+window.switchAdminTab = tab => {
+    document.getElementById('admin-panel-riders').classList.toggle('hidden', tab !== 'riders');
+    document.getElementById('admin-panel-orders').classList.toggle('hidden', tab !== 'orders');
+    document.getElementById('admin-panel-customers').classList.toggle('hidden', tab !== 'customers');
+    document.querySelectorAll('.admin-top-tab').forEach(b => b.className = b.dataset.atab === tab ? 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition' : 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition');
+  };
     window.setAdminRiderFilter = f => { adminRiderFilter = f; renderAdminDashboard(); };
     window.openTopUpModal = id => {
       topupTargetRiderId = id; const r = state.users.find(u => u.id === id); if (!r) return;
@@ -1422,27 +1621,209 @@
       syncStateToCloud();
     });
     function renderAdminDashboard() {
-      const usersList = Array.isArray(state.users) ? state.users : [];
-      const ordersList = Array.isArray(state.orders) ? state.orders : [];
-      const split = state.riderSplit || 0.8, delivered = ordersList.filter(o => o.status === 'Delivered'), gross = delivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
-      document.getElementById('adm-stat-orders').textContent = ordersList.length;
-      document.getElementById('adm-stat-active').textContent = ordersList.filter(o => o.status !== 'Delivered').length;
+      const split = state.riderSplit || 0.8, delivered = state.orders.filter(o => o.status === 'Delivered'), gross = delivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
+      document.getElementById('adm-stat-orders').textContent = state.orders.length;
+      document.getElementById('adm-stat-active').textContent = state.orders.filter(o => o.status !== 'Delivered').length;
       document.getElementById('adm-stat-gross').textContent = formatPHP(gross);
       document.getElementById('adm-stat-comm-label').textContent = `Platform (${Math.round((1 - split) * 100)}%)`;
       document.getElementById('adm-stat-comm').textContent = formatPHP(gross * (1 - split));
-      document.getElementById('adm-stat-pending-riders').textContent = usersList.filter(u => u.role === 'rider' && u.status === 'Pending Verification').length;
+      document.getElementById('adm-stat-pending-riders').textContent = state.users.filter(u => u.role === 'rider' && u.status === 'Pending Verification').length;
+      document.getElementById('admin-commission-select').value = String(split);
       document.querySelectorAll('.ar-filter-btn').forEach(b => b.className = b.dataset.arfilter === adminRiderFilter ? 'ar-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-cyan-500 text-slate-950 transition' : 'ar-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-800 transition');
-      const riders = usersList.filter(u => u.role === 'rider' && (adminRiderFilter === 'All' || (adminRiderFilter === 'Pending' && u.status === 'Pending Verification') || (adminRiderFilter === 'Approved' && u.status === 'Approved') || (adminRiderFilter === 'Rejected' && u.status !== 'Pending Verification' && u.status !== 'Approved')));
-      document.getElementById('admin-riders-list').innerHTML = riders.length ? riders.map(r => `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4"><div class="flex justify-between"><div><h3 class="text-base font-extrabold text-white">${r.name}</h3><p class="text-xs text-slate-400">${r.phone} • ${r.plateNumber}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300">${r.status}</span></div><div class="flex items-center justify-between bg-slate-950 border border-emerald-500/30 rounded-2xl px-3.5 py-2.5"><span class="text-sm font-extrabold text-emerald-400">${formatPHP(getRiderBalance(r))}</span><button onclick="window.openTopUpModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">+ Top Up Wallet</button></div><div class="flex gap-2">${r.status!=='Approved'?`<button onclick="window.adminApproveRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve</button>`:`<button onclick="window.adminSuspendRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">Suspend</button>`}<button onclick="window.openRejectModal('${r.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs">Reject</button></div></div>`).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No riders in "${adminRiderFilter}".</div>`;
-      document.getElementById('admin-orders-tbody').innerHTML = ordersList.map(o => `<tr><td class="py-3 px-4 font-bold text-white">${o.id}<div class="text-[10px] text-slate-400">${o.service}</div></td><td class="py-3 px-4 text-slate-300">${o.customerName}</td><td class="py-3 px-4 text-slate-300">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}</td><td class="py-3 px-4 font-bold text-emerald-400">${formatPHP(o.deliveryFee)}</td><td class="py-3 px-4 text-slate-300">${o.riderName || '—'}</td><td class="py-3 px-4"><select onchange="window.adminUpdateOrderStatus('${o.id}',this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-white">${STATUS_FLOW.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('');
+      const riders = state.users.filter(u => u.role === 'rider' && (adminRiderFilter === 'All' || (adminRiderFilter === 'Pending' && u.status === 'Pending Verification') || (adminRiderFilter === 'Approved' && u.status === 'Approved') || (adminRiderFilter === 'Rejected' && u.status !== 'Pending Verification' && u.status !== 'Approved')));
+document.getElementById('admin-riders-list').innerHTML = riders.length ? riders.map(r => `
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+    <div class="flex justify-between">
+      <div>
+        <h3 class="text-base font-extrabold text-white">${escapeHtml(r.name)}</h3>
+        <p class="text-xs text-slate-400">${escapeHtml(r.phone)} • ${escapeHtml(r.plateNumber)} • ${escapeHtml(r.vehicleType || '')}</p>
+      </div>
+      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 h-fit">${escapeHtml(r.status)}</span>
+    </div>
+
+    <!-- Attached License & OR/CR Photos -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="font-bold text-emerald-400 uppercase">Driver's License</span>
+          <span class="text-slate-400">${escapeHtml(r.licenseExp || '—')}</span>
+        </div>
+        ${r.licensePhoto
+          ? `<img src="${r.licensePhoto}" alt="License" onclick="window.openLightbox('${escapeHtml(r.name)} — Driver\\'s License', '${r.licensePhoto}')" class="w-full h-24 object-cover rounded-xl border border-slate-700 cursor-pointer hover:opacity-85 transition" />`
+          : `<div class="w-full h-24 rounded-xl border border-dashed border-slate-700 flex items-center justify-center text-[10px] text-slate-500">No photo</div>`}
+        <p class="text-[10px] text-slate-400 truncate">No: <strong class="text-slate-200">${escapeHtml(r.licenseNumber || '—')}</strong></p>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="font-bold text-orange-400 uppercase">OR/CR</span>
+          <span class="text-slate-400">${escapeHtml(r.orcrExp || '—')}</span>
+        </div>
+        ${r.orcrPhoto
+          ? `<img src="${r.orcrPhoto}" alt="OR/CR" onclick="window.openLightbox('${escapeHtml(r.name)} — OR/CR', '${r.orcrPhoto}')" class="w-full h-24 object-cover rounded-xl border border-slate-700 cursor-pointer hover:opacity-85 transition" />`
+          : `<div class="w-full h-24 rounded-xl border border-dashed border-slate-700 flex items-center justify-center text-[10px] text-slate-500">No photo</div>`}
+        <p class="text-[10px] text-slate-400 truncate">Tap photo to enlarge</p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between bg-slate-950 border border-emerald-500/30 rounded-2xl px-3.5 py-2.5">
+      <span class="text-sm font-extrabold text-emerald-400">${formatPHP(getRiderBalance(r))}</span>
+      <button onclick="window.openTopUpModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">+ Top Up Wallet</button>
+    </div>
+
+    <div class="flex gap-2">
+      ${r.status!=='Approved'
+        ? `<button onclick="window.adminApproveRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve</button>`
+        : `<button onclick="window.adminSuspendRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">Suspend</button>`}
+      <button onclick="window.openRejectModal('${r.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs">Reject</button>
+    </div>
+  </div>
+`).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No riders in "${adminRiderFilter}".</div>`;
+document.getElementById('admin-orders-tbody').innerHTML = state.orders.map(o => `<tr>
+      <td class="py-3 px-4 font-bold text-white">${o.id}<div class="text-[10px] text-slate-400">${o.service} • ${o.payment}</div></td>
+      <td class="py-3 px-4 text-slate-300">${escapeHtml(o.customerName)}</td>
+      <td class="py-3 px-4 text-slate-300">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}</td>
+      <td class="py-3 px-4 font-bold text-emerald-400">
+        ${formatPHP(o.deliveryFee)}
+        ${o.paymentProof ? `<div class="mt-1"><button onclick="window.openLightbox('${o.id} — ${o.payment} Ref: ${escapeHtml(o.paymentRef)}', '${o.paymentProof}')" class="text-[10px] font-bold text-cyan-400 underline">View Proof</button></div>` : ''}
+      </td>
+      <td class="py-3 px-4 text-slate-300">${o.riderName || '—'}</td>
+      <td class="py-3 px-4 space-y-1">
+        ${o.status === 'Awaiting Payment'
+          ? `<button onclick="window.adminUpdateOrderStatus('${o.id}','Pending')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[10px]">Approve Payment</button>`
+          : `<select onchange="window.adminUpdateOrderStatus('${o.id}',this.value,this)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-white">${STATUS_FLOW.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`}
+      </td>
+    </tr>`).join('');
+      const customers = state.users.filter(u => u.role === 'customer');
+    const custWrap = document.getElementById('admin-customers-list');
+    if (custWrap) {
+      custWrap.innerHTML = customers.length ? customers.map(u => `
+        <div class="bg-slate-900 border ${u.isBlacklisted ? 'border-rose-500/50' : 'border-slate-800'} rounded-3xl p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white flex items-center gap-1.5">
+                ${escapeHtml(u.name)}
+                ${u.isVerified ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Verified</span>' : ''}
+                ${u.isBlacklisted ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Blacklisted</span>' : ''}
+              </h3>
+              <p class="text-xs text-slate-400">${escapeHtml(u.phone)} • ${escapeHtml(u.barangay || 'Ipil')}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">No-shows: ${u.cancelCount || 0}/3</span>
+          </div>
+          ${u.idPhoto ? `
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2 space-y-1">
+              <span class="text-[10px] font-bold uppercase text-cyan-400">Valid ID (${escapeHtml(u.idStatus || 'Pending')})</span>
+              <img src="${u.idPhoto}" alt="Customer ID" onclick="window.openLightbox('${escapeHtml(u.name)} — Valid ID', '${u.idPhoto}')" class="w-full h-28 object-cover rounded-xl border border-slate-700 cursor-pointer hover:opacity-85 transition" />
+            </div>
+          ` : `<p class="text-[11px] text-slate-500 bg-slate-950 border border-dashed border-slate-800 rounded-xl px-3 py-2 text-center">No valid ID uploaded yet.</p>`}
+          <div class="flex gap-2">
+            <button onclick="window.adminToggleVerifyCustomer('${u.id}')" class="flex-1 py-2 rounded-xl text-xs font-extrabold ${u.isVerified ? 'bg-slate-800 text-slate-300' : 'bg-emerald-500 text-slate-950'}">
+              ${u.isVerified ? 'Revoke Verified' : 'Verify Customer'}
+            </button>
+            <button onclick="window.adminToggleBlacklist('${u.id}')" class="flex-1 py-2 rounded-xl text-xs font-bold ${u.isBlacklisted ? 'bg-cyan-500/20 text-cyan-300' : 'bg-rose-500/20 text-rose-300'}">
+              ${u.isBlacklisted ? 'Restore Account' : 'Blacklist'}
+            </button>
+          </div>
+        </div>
+      `).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No registered customers yet.</div>`;
+    }
       lucide.createIcons();
     }
-    window.adminApproveRider = id => { const r = state.users.find(u => u.id === id); if (!r) return; r.status = 'Approved'; r.adminNote = ''; saveLocal(); showToast(`${r.name} approved!`); renderAdminDashboard(); syncStateToCloud(); };
-    window.adminSuspendRider = id => { const r = state.users.find(u => u.id === id); if (!r) return; r.status = 'Action Needed / Expired'; r.isOnline = false; saveLocal(); showToast(`${r.name} suspended.`); renderAdminDashboard(); syncStateToCloud(); };
+// Approve or revoke Verified/Trusted badge for customers
+  window.adminToggleVerifyCustomer = async id => {
+    const u = state.users.find(x => x.id === id);
+    if (!u) return;
+    u.isVerified = !u.isVerified;
+    u.idStatus = u.isVerified ? 'Verified' : '';
+    await syncStateToCloud();
+    showToast(`${u.name} ${u.isVerified ? 'verified!' : 'unverified.'}`);
+    renderAdminDashboard();
+  };
+
+  // Blacklist / Unblacklist customer phone number
+  window.adminToggleBlacklist = async id => {
+    const u = state.users.find(x => x.id === id);
+    if (!u) return;
+    u.isBlacklisted = !u.isBlacklisted;
+    await syncStateToCloud();
+    showToast(`${u.name} ${u.isBlacklisted ? 'blacklisted.' : 'restored.'}`);
+    renderAdminDashboard();
+  };
+
+  // Record a no-show / cancellation (auto-blacklists at 3 strikes)
+  window.adminMarkNoShow = async orderId => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    const u = state.users.find(x => x.id === o.customerId);
+    if (u) {
+      u.cancelCount = (u.cancelCount || 0) + 1;
+      if (u.cancelCount >= 3) u.isBlacklisted = true;
+    }
+    o.status = 'Cancelled';
+    await syncStateToCloud();
+    showToast(`Recorded no-show (${u?.cancelCount || 1}/3).`);
+    renderAdminDashboard();
+  };
+    // Confirmed Admin Approve Rider
+    window.adminApproveRider = async id => {
+      const r = state.users.find(u => u.id === id); if (!r) return;
+      const ok = await showConfirm({
+        title: 'Approve Rider?',
+        message: `Grant ${r.name} (${r.plateNumber}) full access to accept deliveries on IpilMove?`,
+        confirmText: 'Approve Rider',
+        variant: 'emerald',
+        icon: 'shield-check'
+      });
+      if (!ok) return;
+      r.status = 'Approved'; r.adminNote = ''; await syncStateToCloud(); showToast(`${r.name} approved!`); renderAdminDashboard();
+    };
+
+    // Confirmed Admin Suspend Rider
+    window.adminSuspendRider = async id => {
+      const r = state.users.find(u => u.id === id); if (!r) return;
+      const ok = await showConfirm({
+        title: 'Suspend Rider?',
+        message: `Suspend ${r.name}? They will be set offline and blocked from accepting new orders.`,
+        confirmText: 'Suspend',
+        variant: 'amber',
+        icon: 'alert-triangle'
+      });
+      if (!ok) return;
+      r.status = 'Action Needed / Expired'; r.isOnline = false; await syncStateToCloud(); showToast(`${r.name} suspended.`); renderAdminDashboard();
+    };
+
     window.openRejectModal = id => { rejectTargetRiderId = id; const r = state.users.find(u => u.id === id); document.getElementById('reject-rider-name').textContent = `Rider: ${r?.name || ''}`; const m = document.getElementById('modal-reject'); m.classList.remove('hidden'); m.classList.add('flex'); };
-    window.confirmRejectRider = () => { const r = state.users.find(u => u.id === rejectTargetRiderId); if (!r) return; r.status = 'Rejected / Action Needed'; r.isOnline = false; r.adminNote = document.getElementById('reject-reason-input').value.trim() || 'Please re-upload.'; saveLocal(); window.closeModal('modal-reject'); renderAdminDashboard(); syncStateToCloud(); };
-    window.adminUpdateOrderStatus = (orderId, status) => { const o = state.orders.find(x => x.id === orderId); if (!o) return; o.status = status; if (status === 'Delivered') deductCommissionForOrder(o); saveLocal(); renderAdminDashboard(); syncStateToCloud(); };
-    document.getElementById('admin-commission-select').addEventListener('change', e => { state.riderSplit = parseFloat(e.target.value) || 0.8; saveLocal(); renderAdminDashboard(); syncStateToCloud(); });
+    window.confirmRejectRider = async () => { const r = state.users.find(u => u.id === rejectTargetRiderId); if (!r) return; r.status = 'Rejected / Action Needed'; r.isOnline = false; r.adminNote = document.getElementById('reject-reason-input').value.trim() || 'Please re-upload.'; await syncStateToCloud(); window.closeModal('modal-reject'); renderAdminDashboard(); };
+
+    // Confirmed Admin Update Order Status
+    window.adminUpdateOrderStatus = async (orderId, status, selectEl) => {
+      const o = state.orders.find(x => x.id === orderId); if (!o || o.status === status) return;
+      const ok = await showConfirm({
+        title: 'Update Order Status?',
+        message: `Change ${orderId} from "${o.status}" to "${status}"?${status === 'Delivered' ? ' Platform commission will be deducted if not already deducted.' : ''}`,
+        confirmText: 'Update Status',
+        variant: 'cyan',
+        icon: 'refresh-cw'
+      });
+      if (!ok) { if (selectEl) selectEl.value = o.status; return; }
+      o.status = status; if (status === 'Delivered') deductCommissionForOrder(o); await syncStateToCloud(); showToast(`${orderId} → ${status}`); renderAdminDashboard();
+    };
+
+    // Confirmed Commission Split Change
+    document.getElementById('admin-commission-select').addEventListener('change', async e => {
+      const prev = state.riderSplit || 0.8;
+      const next = parseFloat(e.target.value) || 0.8;
+      if (next === prev) return;
+      const ok = await showConfirm({
+        title: 'Change Commission Split?',
+        message: `Update the Rider / Platform split to ${Math.round(next * 100)}% / ${Math.round((1 - next) * 100)}%? This applies to all future orders.`,
+        confirmText: 'Save Split',
+        variant: 'cyan',
+        icon: 'percent'
+      });
+      if (!ok) { e.target.value = String(prev); return; }
+      state.riderSplit = next; await syncStateToCloud(); showToast('Commission split updated.'); renderAdminDashboard();
+    });
 
     function bootstrap() {
       loadLocal();
