@@ -854,9 +854,15 @@
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
         if (label) label.textContent = 'IpilMove';
-        onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
+onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
           if (snap.exists()) {
-            state = snap.data(); saveLocal();
+            const data = snap.data() || {};
+            state = {
+              riderSplit: typeof data.riderSplit === 'number' ? data.riderSplit : 0.8,
+              users: Array.isArray(data.users) ? data.users : [],
+              orders: Array.isArray(data.orders) ? data.orders : []
+            };
+            saveLocal();
             if (currentUser && currentUser.role !== 'admin') {
               const fresh = state.users.find(u => u.id === currentUser.id);
               if (fresh) currentUser = fresh;
@@ -1522,8 +1528,10 @@ window.triggerCustomerIdUpload = () => {
       onlineBtn.className = rider.isOnline ? 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-500 text-slate-950 transition' : 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 transition';
       onlineBtn.innerHTML = `<span class="w-2 h-2 rounded-full ${rider.isOnline ? 'bg-slate-950' : 'bg-slate-500'}"></span> ${rider.isOnline ? 'ONLINE' : 'OFFLINE'}`;
       const split = state.riderSplit || 0.8, walletBal = getRiderBalance(rider), wh = Array.isArray(rider.walletHistory) ? rider.walletHistory.slice(0, 5) : [];
-      const myDelivered = state.orders.filter(o => o.riderId === rider.id && o.status === 'Delivered'), totalFares = myDelivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
-      const myActive = state.orders.filter(o => o.riderId === rider.id && o.status !== 'Delivered'), available = state.orders.filter(o => o.status === 'Pending');
+      const orders = Array.isArray(state?.orders) ? state.orders : [];
+      const myDelivered = orders.filter(o => o && o.riderId === rider.id && o.status === 'Delivered'), totalFares = myDelivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
+      const myActive = orders.filter(o => o && o.riderId === rider.id && o.status !== 'Delivered');
+      const available = orders.filter(o => o && o.status === 'Pending');
       wrap.innerHTML = `
         <div class="rounded-3xl p-4 sm:p-5 border ${walletBal < 20 ? 'bg-rose-950/30 border-rose-500/40' : 'bg-gradient-to-br from-slate-900 to-emerald-950/40 border-emerald-500/40'} space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl ${walletBal<20?'bg-rose-500/20 text-rose-300':'bg-emerald-500/20 text-emerald-300'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-6 h-6"></i></div><div><p class="text-[11px] font-bold uppercase tracking-wider ${walletBal<20?'text-rose-300':'text-emerald-300'}">Credit Wallet Balance</p><p class="text-2xl font-extrabold text-white">${formatPHP(walletBal)}</p></div></div><button type="button" onclick="window.toggleWalletHistory()" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i> History</button></div>
