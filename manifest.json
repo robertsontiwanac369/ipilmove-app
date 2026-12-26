@@ -2,6 +2,7 @@
   "name": "IpilMove — Hatud na ta sa Ipil!",
   "short_name": "IpilMove",
   "description": "Hyper-local Food Delivery, Pabili, and Padala service in Ipil, Zamboanga Sibugay.",
+  "scope": "./",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,12 +12,14 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
