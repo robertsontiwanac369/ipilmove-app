@@ -894,7 +894,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1211,6 +1211,9 @@
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch {}
         firebaseAuth = getAuth(app); db = getFirestore(app); usingCloud = true;
+        if (!firebaseAuth.currentUser) {
+          signInAnonymously(firebaseAuth).catch(err => console.warn('Anon auth:', err.message));
+        }
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
         if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
         if (label) label.textContent = 'IpilMove';
