@@ -2412,7 +2412,24 @@ document.addEventListener('click', e => {
             ` : `<div class="text-[11px] text-slate-500">Actual total &amp; change/balance will appear once the rider marks On the Way.</div>`}
           </div>
           <div id="cust-mini-${o.id}" class="w-full h-32 rounded-2xl overflow-hidden border border-slate-800"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1"><span>Rider: <strong class="text-white">${o.riderName || 'Waiting for rider...'}</strong></span><div class="flex items-center gap-3">${o.riderId ? `<button type="button" onclick="window.openChatModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Chat Rider ${mc?`(${mc})`:''}</button>` : ''}<a href="https://www.google.com/maps?q=${o.dropoff.lat},${o.dropoff.lng}" target="_blank" class="text-emerald-400 font-bold flex items-center gap-1">Drop-off Map <i data-lucide="external-link" class="w-3 h-3"></i></a></div></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
+            <span>Rider: <strong class="text-white">${o.riderName || 'Waiting for rider...'}</strong></span>
+            <div class="flex items-center gap-2 sm:gap-3">
+              ${o.status === 'Pending' || o.status === 'Awaiting Payment' ? `
+                <button type="button" onclick="window.customerCancelOrder('${o.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Cancel Order
+                </button>
+              ` : ''}
+              ${o.riderId ? `
+                <button type="button" onclick="window.openChatModal('${o.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Chat Rider ${mc ? `(${mc})` : ''}
+                </button>
+              ` : ''}
+              <a href="https://www.google.com/maps?q=${o.dropoff.lat},${o.dropoff.lng}" target="_blank" class="text-emerald-400 font-bold flex items-center gap-1">Drop-off Map <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+          </div>
         </article>`;
       }).join('');
       lucide.createIcons();
@@ -2442,6 +2459,43 @@ document.addEventListener('click', e => {
         });
       })();
     }
+
+    window.customerCancelOrder = async orderId => {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+
+      // Guard 1: Check before showing the modal
+      if (o.status !== 'Pending' && o.status !== 'Awaiting Payment') {
+        showToast('This order was already accepted by a rider and can no longer be cancelled.');
+        renderCustomerOrders();
+        return;
+      }
+
+      const ok = await showConfirm({
+        title: `Cancel Order ${o.id}?`,
+        message: 'Are you sure you want to cancel this order before a rider accepts it?',
+        confirmText: 'Yes, Cancel Order',
+        cancelText: 'Keep Order',
+        variant: 'rose',
+        icon: 'x-circle'
+      });
+      if (!ok) return;
+
+      // Guard 2: Re-check in case a rider accepted it while the modal was open
+      const fresh = state.orders.find(x => x.id === orderId);
+      if (!fresh || (fresh.status !== 'Pending' && fresh.status !== 'Awaiting Payment')) {
+        showToast('Too late — a rider just accepted this order!');
+        renderCustomerOrders();
+        return;
+      }
+
+      fresh.status = 'Cancelled';
+      fresh.cancelledBy = 'customer';
+      fresh.cancelledAt = new Date().toISOString();
+      await syncStateToCloud();
+      showToast(`Order ${orderId} has been cancelled.`);
+      renderCustomerOrders();
+    };
 
     // RIDER DASHBOARD
     window.toggleRiderOnline = async () => {
@@ -2792,7 +2846,7 @@ document.addEventListener('click', e => {
       checkAdminUrgentAlerts(state.orders, state.users);
       const split = state.riderSplit || 0.8, delivered = state.orders.filter(o => o.status === 'Delivered'), gross = delivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
       document.getElementById('adm-stat-orders').textContent = state.orders.length;
-      document.getElementById('adm-stat-active').textContent = state.orders.filter(o => o.status !== 'Delivered').length;
+      document.getElementById('adm-stat-active').textContent = state.orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled').length;
       document.getElementById('adm-stat-gross').textContent = formatPHP(gross);
       document.getElementById('adm-stat-comm-label').textContent = `Platform (${Math.round((1 - split) * 100)}%)`;
       document.getElementById('adm-stat-comm').textContent = formatPHP(gross * (1 - split));
