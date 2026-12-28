@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ipilmove-v3.9.3';
+const CACHE_NAME = 'ipilmove-v3';
 const ASSETS = [
   './',
   './index.html',

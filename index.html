@@ -540,7 +540,7 @@
           </div>
           <div class="bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5 text-xs">
             <div class="flex justify-between text-slate-400"><span>Distance (Haversine)</span><span id="calc-distance" class="font-bold text-white">0.00 km</span></div>
-            <div class="flex justify-between text-slate-400"><span>Delivery Fee (₱35 base + ₱10/extra km)</span><span id="calc-delivery-fee" class="font-bold text-emerald-400">₱35.00</span></div>
+            <div class="flex justify-between text-slate-400"><span id="calc-delivery-fee-label">Delivery Fee (₱35 base + ₱10/extra km)</span><span id="calc-delivery-fee" class="font-bold text-emerald-400">₱35.00</span></div>
             <div class="flex justify-between text-slate-400"><span>Estimated Item Budget</span><span id="calc-budget" class="font-semibold text-slate-200">₱0.00</span></div>
             <div class="border-t border-slate-800 pt-2 flex justify-between items-center">
               <span class="text-sm font-bold text-white">Total Estimate</span>
@@ -634,11 +634,20 @@
       <section id="admin-panel-orders" class="hidden space-y-4 animate-slide-up">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div><h2 class="text-xl font-extrabold text-white">All Orders Across Ipil</h2><p class="text-xs text-slate-400">Monitor deliveries, update status, and adjust commission split.</p></div>
-          <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
-            <span class="text-xs text-slate-400 font-semibold">Rider / Platform:</span>
-            <select id="admin-commission-select" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 outline-none">
-              <option value="0.8">80% / 20%</option><option value="0.85">85% / 15%</option><option value="0.75">75% / 25%</option><option value="0.7">70% / 30%</option>
-            </select>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
+              <span class="text-xs text-slate-400 font-semibold">Base Fee (₱):</span>
+              <input id="admin-base-fee-input" type="number" min="0" step="1" value="35"
+                class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500" />
+              <button type="button" onclick="window.adminSaveBaseFee()"
+                class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold transition">Save</button>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl">
+              <span class="text-xs text-slate-400 font-semibold">Rider / Platform:</span>
+              <select id="admin-commission-select" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 outline-none">
+                <option value="0.8">80% / 20%</option><option value="0.85">85% / 15%</option><option value="0.75">75% / 25%</option><option value="0.7">70% / 30%</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
@@ -910,6 +919,7 @@
     const IPIL_CENTER = [7.7844, 122.5860];
     const BASE_FEE = 35;
     const PER_EXTRA_KM = 10;
+    const CAPITOL_SURCHARGE = 15;
     const STATUS_FLOW = ['Pending', 'Accepted', 'Picked Up', 'On the Way', 'Delivered'];
     const STORAGE_KEY = 'ipilmove_rbac_v3_state';
     const SESSION_KEY = 'ipilmove_rbac_v3_session';
@@ -937,7 +947,7 @@
       { name: 'Upper Pangi', lat: 7.7700, lng: 122.6020 }, { name: "Veteran's Village (Ruiz)", lat: 7.7815, lng: 122.5795 }
     ];
 
-    let state = { users: [], orders: [], riderSplit: 0.8 };
+    let state = { users: [], orders: [], riderSplit: 0.8, baseFee: BASE_FEE };
     let currentUser = null, selectedService = SERVICES[0], pinMode = 'pickup';
     let pickupLatLng = { lat: 7.7844, lng: 122.5860, label: 'Poblacion' };
     let dropoffLatLng = { lat: 7.7896, lng: 122.5821, label: 'Sanito' };
@@ -970,7 +980,7 @@
     let firebaseAuth = null, db = null, usingCloud = false, recaptchaVerifier = null;
     let otpConfirmations = { customer: null, rider: null }, otpVerified = { customer: false, rider: false };
 
-    function getSeedState() { return { riderSplit: 0.8, users: [], orders: [] }; }
+    function getSeedState() { return { riderSplit: 0.8, baseFee: BASE_FEE, users: [], orders: [] }; }
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function escapeJsAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
     function getRiderBalance(rider) { return Number(rider?.walletBalance || 0); }
@@ -1102,6 +1112,7 @@
           await setDoc(doc(db, 'ipilmove', 'state'), state);
         } catch (err) {
           console.warn('Firestore write:', err.message);
+          showToast('Connection lost — please refresh and check your order.');
         }
       }
     }
@@ -1211,33 +1222,49 @@
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch {}
         firebaseAuth = getAuth(app); db = getFirestore(app); usingCloud = true;
-        if (!firebaseAuth.currentUser) {
-          signInAnonymously(firebaseAuth).catch(err => console.warn('Anon auth:', err.message));
-        }
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-        if (label) label.textContent = 'IpilMove';
-        onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
-          if (snap.exists()) {
-            const data = snap.data() || {};
-            state = {
-              riderSplit: typeof data.riderSplit === 'number' ? data.riderSplit : 0.8,
-              users: Array.isArray(data.users) ? data.users : [],
-              orders: Array.isArray(data.orders) ? data.orders : []
-            };
-            saveLocal();
-            if (currentUser && currentUser.role !== 'admin') {
-              const fresh = state.users.find(u => u.id === currentUser.id);
-              if (fresh) currentUser = fresh;
-            }
-            renderActiveScreen();
-            checkAdminUrgentAlerts(state.orders, state.users);
-            if (activeChatOrderId) renderChatMessages();
-          } else { syncStateToCloud(); }
-        }, () => {
-          if (label) label.textContent = 'Local Mode';
-          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        });
+        let unsubscribeState = null;
+
+        const startStateListener = () => {
+          if (unsubscribeState) unsubscribeState();
+          unsubscribeState = onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+            if (label) label.textContent = 'IpilMove';
+            if (snap.exists()) {
+              const data = snap.data() || {};
+              state = {
+                riderSplit: typeof data.riderSplit === 'number' ? data.riderSplit : 0.8,
+                baseFee: typeof data.baseFee === 'number' ? data.baseFee : BASE_FEE,
+                users: Array.isArray(data.users) ? data.users : [],
+                orders: Array.isArray(data.orders) ? data.orders : []
+              };
+              saveLocal();
+              if (currentUser && currentUser.role !== 'admin') {
+                const fresh = state.users.find(u => u.id === currentUser.id);
+                if (fresh) currentUser = fresh;
+              }
+              renderActiveScreen();
+              checkAdminUrgentAlerts(state.orders, state.users);
+              if (activeChatOrderId) renderChatMessages();
+            } else { syncStateToCloud(); }
+          }, () => {
+            if (label) label.textContent = 'Local Mode';
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          });
+        };
+
+        // Always ensure authenticated before listening (prevents Local Mode race condition)
+        if (firebaseAuth.currentUser) {
+          startStateListener();
+        } else {
+          signInAnonymously(firebaseAuth)
+            .then(() => startStateListener())
+            .catch(err => {
+              console.warn('Anon auth:', err.message);
+              if (label) label.textContent = 'Local Mode';
+              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+            });
+        }
       } catch { usingCloud = false; }
     }
 
@@ -1567,6 +1594,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
       if (!ok) return;
       document.title = 'IpilMove — Hatud na ta sa Ipil!';
       if (firebaseAuth?.currentUser) { try { await signOut(firebaseAuth); } catch {} }
+      if (firebaseAuth) { signInAnonymously(firebaseAuth).catch(() => {}); }
       currentUser = null; activeChatOrderId = null; localStorage.removeItem(SESSION_KEY); showOnlyScreen('screen-auth'); window.setAuthTab('signin');
     };
 
@@ -2009,11 +2037,20 @@ document.addEventListener('click', e => {
     }
 
     function calculateLivePricing() {
+      const currentBaseFee = typeof state.baseFee === 'number' ? state.baseFee : BASE_FEE;
       const km = haversineKm(pickupLatLng.lat, pickupLatLng.lng, dropoffLatLng.lat, dropoffLatLng.lng);
-      const fee = Math.max(BASE_FEE, Math.round(BASE_FEE + Math.max(0, km - 1) * PER_EXTRA_KM + selectedService.addon));
+      const names = `${pickupLatLng.label} ${dropoffLatLng.label}`.toLowerCase();
+      const extra = (names.includes('capitol') || names.includes('provincial') || names.includes('qhqf+6c9')) ? CAPITOL_SURCHARGE : 0;
+      const fee = Math.max(currentBaseFee, Math.round(currentBaseFee + Math.max(0, km - 1) * PER_EXTRA_KM + selectedService.addon + extra));
       const rawBudget = parseFloat(document.getElementById('item-budget').value);
       const budget = Number.isFinite(rawBudget) && rawBudget > 0 ? Number(rawBudget.toFixed(2)) : 0;
       document.getElementById('calc-distance').textContent = `${km.toFixed(2)} km`;
+      const feeLabel = document.getElementById('calc-delivery-fee-label');
+      if (feeLabel) {
+        feeLabel.textContent = extra > 0
+          ? `Delivery Fee (₱${currentBaseFee} base + ₱${extra} uphill/zone surcharge)`
+          : `Delivery Fee (₱${currentBaseFee} base + ₱${PER_EXTRA_KM}/extra km)`;
+      }
       document.getElementById('calc-delivery-fee').textContent = formatPHP(fee);
       document.getElementById('calc-budget').textContent = formatPHP(budget);
       document.getElementById('calc-total').textContent = formatPHP(fee + budget);
@@ -2248,6 +2285,10 @@ document.addEventListener('click', e => {
     // Confirmed Place Order
     document.getElementById('booking-form').addEventListener('submit', async e => {
       e.preventDefault();
+      if (!navigator.onLine) {
+        showToast('No internet connection. Please reconnect before placing your order.');
+        return;
+      }
       const { km, fee, budget } = calculateLivePricing();
       const landmarkNote = document.getElementById('landmark-note').value.trim();
       const payment = document.querySelector('input[name="payment"]:checked')?.value || 'COD';
@@ -2562,7 +2603,14 @@ document.addEventListener('click', e => {
             const isEwallet = o.payment === 'GCash' || o.payment === 'Maya';
             return `<div class="bg-slate-900 border border-orange-500/40 rounded-2xl p-4 space-y-3">
               <div class="flex justify-between"><span class="text-sm font-extrabold text-white">${o.id} • ${o.service} • ${o.payment}</span><span class="text-xs font-bold text-orange-400">${o.status}</span></div>
-              <p class="text-xs text-slate-300"><strong>${o.customerName}</strong> (${o.phone}) — ${escapeHtml(o.details)}</p>
+              <p class="text-xs text-slate-300 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <strong>${escapeHtml(o.customerName)}</strong>
+                <a href="tel:${escapeHtml((o.phone || '').replace(/\s+/g, ''))}"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold transition">
+                  <i data-lucide="phone" class="w-3 h-3"></i> ${escapeHtml(o.phone || 'No number')}
+                </a>
+                <span>— ${escapeHtml(o.details)}</span>
+              </p>
               <p class="text-[11px] text-slate-400">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}${o.landmarkNote?` (${escapeHtml(o.landmarkNote)})`:''}</p>
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
                 <span class="text-slate-400">Est. Total: <strong class="text-slate-200">${formatPHP(p.estimatedTotal)}</strong>${p.hasActual ? ` • ${isEwallet ? 'Actual Total' : 'COD Due'}: <strong class="text-orange-400">${formatPHP(p.actualTotal)}</strong>` : ''}</span>
@@ -2855,6 +2903,10 @@ document.addEventListener('click', e => {
       document.getElementById('adm-stat-comm').textContent = formatPHP(gross * (1 - split));
       document.getElementById('adm-stat-pending-riders').textContent = state.users.filter(u => u.role === 'rider' && u.status === 'Pending Verification').length;
       document.getElementById('admin-commission-select').value = String(split);
+      const baseFeeInput = document.getElementById('admin-base-fee-input');
+      if (baseFeeInput && document.activeElement !== baseFeeInput) {
+        baseFeeInput.value = String(typeof state.baseFee === 'number' ? state.baseFee : BASE_FEE);
+      }
       document.querySelectorAll('.ar-filter-btn').forEach(b => b.className = b.dataset.arfilter === adminRiderFilter ? 'ar-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-cyan-500 text-slate-950 transition' : 'ar-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-900 text-slate-300 border border-slate-800 transition');
       const riders = state.users.filter(u => u.role === 'rider' && (adminRiderFilter === 'All' || (adminRiderFilter === 'Pending' && u.status === 'Pending Verification') || (adminRiderFilter === 'Approved' && u.status === 'Approved') || (adminRiderFilter === 'Rejected' && u.status !== 'Pending Verification' && u.status !== 'Approved')));
       document.getElementById('admin-riders-list').innerHTML = riders.length ? riders.map(r => {
@@ -3157,6 +3209,35 @@ document.addEventListener('click', e => {
       state.riderSplit = next; await syncStateToCloud(); showToast('Commission split updated.'); renderAdminDashboard();
     });
 
+    window.adminSaveBaseFee = async () => {
+      const input = document.getElementById('admin-base-fee-input');
+      const next = Number(input?.value);
+      if (!Number.isFinite(next) || next < 0) {
+        showToast('Enter a valid base fee amount.');
+        return;
+      }
+      const prev = typeof state.baseFee === 'number' ? state.baseFee : BASE_FEE;
+      if (next === prev) {
+        showToast(`Base fee is already ₱${prev}.`);
+        return;
+      }
+      const ok = await showConfirm({
+        title: 'Update Base Delivery Fee?',
+        message: `Change the base delivery fee from ₱${prev} to ₱${next}? This applies immediately to all new orders.`,
+        confirmText: 'Save Base Fee',
+        variant: 'emerald',
+        icon: 'coins'
+      });
+      if (!ok) {
+        if (input) input.value = String(prev);
+        return;
+      }
+      state.baseFee = next;
+      await syncStateToCloud();
+      calculateLivePricing();
+      showToast(`Base delivery fee updated to ₱${next}.`);
+    };
+
     function bootstrap() {
       loadLocal();
       document.getElementById('reg-cust-barangay').innerHTML = BARANGAYS.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
@@ -3166,6 +3247,20 @@ document.addEventListener('click', e => {
       window.renderRiderDashboard = renderRiderDashboard;
       renderActiveScreen(); initFirebase(); lucide.createIcons();
     }
+    window.addEventListener('offline', () => {
+      const dot = document.getElementById('auth-sync-dot');
+      const label = document.getElementById('auth-sync-label');
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      if (label) label.textContent = 'Offline — No Internet';
+    });
+
+    window.addEventListener('online', () => {
+      const dot = document.getElementById('auth-sync-dot');
+      const label = document.getElementById('auth-sync-label');
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+      if (label) label.textContent = 'IpilMove';
+    });
+
     bootstrap();
   </script>
   <script>
