@@ -96,6 +96,126 @@
     .ipilmove-tagline-badge .tagline-text { color: #e6d17a; }
     .ipilmove-tagline-badge .tagline-brand { color: #ffffff; font-weight: 700; }
     .ipilmove-tagline-badge .accent-orange { color: #f39452; }
+  /* ===================================================================== */
+    /* LIGHT MODE OVERRIDES (Applied when <html class="light">)              */
+    /* ===================================================================== */
+    html.light,
+    html.light body {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+
+    /* Hide Auth Background Video & Dark Overlay in Light Mode */
+    html.light #auth-bg-video,
+    html.light #auth-bg-overlay {
+      display: none !important;
+    }
+    html.light #screen-auth {
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 45%, #ecfeff 100%) !important;
+    }
+
+    /* Surfaces */
+    html.light .bg-slate-950 { background-color: #f8fafc !important; }
+    html.light .bg-slate-900 { background-color: #ffffff !important; }
+    html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.94) !important; }
+    html.light .bg-slate-900\/90 { background-color: rgba(255, 255, 255, 0.9) !important; }
+    html.light .bg-slate-950\/70,
+    html.light .bg-slate-950\/60,
+    html.light .bg-slate-950\/40 { background-color: #f1f5f9 !important; }
+    html.light .bg-slate-800 { background-color: #f1f5f9 !important; }
+    html.light .hover\:bg-slate-700:hover,
+    html.light .hover\:bg-slate-800:hover,
+    html.light .hover\:bg-slate-900:hover { background-color: #e2e8f0 !important; }
+
+    /* Keep modal backdrops softly dimmed */
+    html.light .bg-slate-950\/85,
+    html.light .bg-slate-950\/90 {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+    }
+
+    /* Borders & Dividers */
+    html.light .border-slate-900\/80,
+    html.light .border-slate-800,
+    html.light .border-slate-800\/80 { border-color: #e2e8f0 !important; }
+    html.light .border-slate-700,
+    html.light .border-slate-700\/80 { border-color: #cbd5e1 !important; }
+    html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+
+    /* Text Colors */
+    html.light .text-white,
+    html.light .text-slate-100 { color: #0f172a !important; }
+    html.light .text-slate-200,
+    html.light .text-slate-300 { color: #334155 !important; }
+    html.light .text-slate-400 { color: #475569 !important; }
+    html.light .text-slate-500 { color: #64748b !important; }
+
+    /* Preserve white text on solid accent buttons/banners */
+    html.light .bg-rose-500.text-white,
+    html.light .bg-emerald-600 .text-white,
+    html.light .bg-gradient-to-br.from-emerald-600 .text-white,
+    html.light .bg-gradient-to-br.from-emerald-600 .text-emerald-100\/90 {
+      color: #ffffff !important;
+    }
+    html.light .bg-gradient-to-br.from-emerald-600 {
+      background-image: linear-gradient(to bottom right, #059669, #047857, #065f46) !important;
+    }
+
+    /* Darker, high-contrast accent text on light backgrounds */
+    html.light .text-emerald-300,
+    html.light .text-emerald-400 { color: #047857 !important; }
+    html.light .text-orange-300,
+    html.light .text-orange-400 { color: #c2410c !important; }
+    html.light .text-cyan-300,
+    html.light .text-cyan-400 { color: #0e7490 !important; }
+    html.light .text-amber-200,
+    html.light .text-amber-300,
+    html.light .text-amber-400 { color: #b45309 !important; }
+    html.light .text-rose-200,
+    html.light .text-rose-300,
+    html.light .text-rose-400 { color: #be123c !important; }
+
+    /* Inputs, Selects & Textareas */
+    html.light input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+    html.light select,
+    html.light textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.light input::placeholder,
+    html.light textarea::placeholder {
+      color: #94a3b8 !important;
+    }
+
+    /* Softened Cards & Shadows */
+    html.light .shadow-2xl,
+    html.light .shadow-xl {
+      box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    /* Map Container */
+    html.light #booking-map,
+    html.light [id^="cust-mini-"] {
+      background: #e2e8f0 !important;
+    }
+
+    /* Tagline Badge in Light Mode */
+    html.light .ipilmove-tagline-badge {
+      background-color: #ecfdf5;
+      border-color: #a7f3d0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+    }
+    html.light .ipilmove-tagline-badge .tagline-text { color: #065f46; }
+    html.light .ipilmove-tagline-badge .tagline-brand { color: #0f172a; }
+    html.light .ipilmove-tagline-badge .accent-orange { color: #ea580c; }
+
+    /* Clean white tint for alert boxes in light mode */
+    html.light .bg-rose-950\/30,
+    html.light .bg-rose-950\/15 { background-color: #fff1f2 !important; }
+    html.light .bg-amber-950\/30 { background-color: #fffbeb !important; }
+    html.light .from-slate-900.to-emerald-950\/40 {
+      background-image: linear-gradient(to bottom right, #ffffff, #ecfdf5) !important;
+    }
   </style>
 </head>
 <body class="min-h-full bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -108,12 +228,19 @@
   <!-- ===================================================================== -->
   <div id="screen-auth" class="relative min-h-screen flex flex-col justify-between bg-slate-950 overflow-hidden">
     <!-- Background Video (Restricted to Sign In / Onboarding Screen Only) -->
-    <video autoplay muted loop playsinline
+    <video id="auth-bg-video" autoplay muted loop playsinline
       class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-45">
       <source src="Ipil-Move-Muted.mp4" type="video/mp4" />
     </video>
     <!-- Dark Gradient Overlay for Readability -->
-    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/70 to-slate-950/95 z-0 pointer-events-none"></div>
+    <div id="auth-bg-overlay" class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/70 to-slate-950/95 z-0 pointer-events-none"></div>
+
+    <!-- Top-Left Theme Toggle (Sign In / Onboarding) -->
+    <button type="button" onclick="window.toggleTheme()"
+      class="theme-toggle-btn fixed top-3 left-3 sm:top-4 sm:left-4 z-20 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 shadow-lg backdrop-blur-md transition hover:border-emerald-500">
+      <i data-lucide="moon" class="w-3.5 h-3.5 text-emerald-400"></i>
+      <span class="theme-toggle-label">IpilMove Mode</span>
+    </button>
 
     <!-- Small Top-Right Badge -->
     <img src="INC.png" alt="INC"
@@ -376,7 +503,7 @@
     <footer class="relative z-10 py-5 px-4 text-center border-t border-slate-900/80">
       <div class="inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-400 mb-1">
         <span id="auth-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-        <span id="auth-sync-label">Connecting to Firebase...</span>
+        <span id="auth-sync-label">Connecting...</span>
       </div>
       <p class="text-[11px] text-slate-500">Ipil, Zamboanga Sibugay • IpilMove v3.9 Delivery Edition</p>
     </footer>
@@ -549,7 +676,7 @@
             </div>
           </div>
           <div class="bg-slate-950 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5 text-xs">
-            <div class="flex justify-between text-slate-400"><span>Distance (Haversine)</span><span id="calc-distance" class="font-bold text-white">0.00 km</span></div>
+            <div class="flex justify-between text-slate-400"><span id="calc-distance-label">Distance (Road)</span><span id="calc-distance" class="font-bold text-white">0.00 km</span></div>
             <div class="flex justify-between text-slate-400"><span id="calc-delivery-fee-label">Delivery Fee (₱35 base + ₱10/extra km)</span><span id="calc-delivery-fee" class="font-bold text-emerald-400">₱35.00</span></div>
             <div class="flex justify-between text-slate-400"><span>Estimated Item Budget</span><span id="calc-budget" class="font-semibold text-slate-200">₱0.00</span></div>
             <div class="border-t border-slate-800 pt-2 flex justify-between items-center">
@@ -603,6 +730,11 @@
         <div><h1 class="text-base font-extrabold text-white leading-none">Ipil<span class="text-orange-400">Move</span> Admin</h1><p class="text-[11px] text-cyan-400 font-semibold mt-0.5">Verification &amp; Dispatch Control</p></div>
       </div>
       <div class="flex items-center gap-2 flex-wrap justify-end">
+        <button id="admin-super-toggle" type="button" onclick="window.toggleSuperAdminMode()"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold flex items-center gap-1.5 transition" title="Unlock or lock delete/remove controls">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Super Admin: Off</span>
+        </button>
         <button id="admin-sound-toggle" type="button" onclick="window.toggleAdminSound()"
           class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1 transition" title="Toggle urgent alert sound">
           <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
@@ -698,6 +830,40 @@
   </div>
 
   <!-- MODALS -->
+  <!-- SUPER ADMIN MODE PASSWORD MODAL -->
+  <div id="modal-super-admin" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-rose-500/40 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-rose-400"></i> Enable Super Admin Mode
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Enter your Super Admin key to unlock all delete &amp; remove controls.</p>
+        </div>
+        <button type="button" onclick="window.closeModal('modal-super-admin')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-super-admin" class="space-y-3">
+        <div class="relative">
+          <input id="super-admin-pass" type="password" required placeholder="Enter Super Admin password"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-rose-500 rounded-xl px-4 py-2.5 pr-11 text-sm text-white outline-none transition" />
+          <button type="button" onclick="window.togglePassword('super-admin-pass', this)"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition" aria-label="Toggle password visibility">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p id="super-admin-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="window.closeModal('modal-super-admin')"
+            class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Cancel</button>
+          <button type="submit"
+            class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-extrabold transition">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- RIDER ON-THE-WAY ACTUAL AMOUNT & CHANGE/BALANCE MODAL -->
    <!-- FORGOT PASSWORD (SMS OTP RESET) MODAL -->
   <div id="modal-forgot-password" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
@@ -1005,6 +1171,7 @@
     let dropoffLatLng = { lat: 7.7896, lng: 122.5821, label: 'Sanito' };
     let bookingMap = null, pickupMarker = null, dropoffMarker = null, routeLine = null;
     let gMapsLib = null, gMarkerLib = null;
+    let lastRouteKey = '', lastRoadKm = null, lastRoadPath = null, routeRequestSeq = 0;
     const customerMiniMaps = new Map();
     let lastCreatedOrder = null, adminRiderFilter = 'Pending', rejectTargetRiderId = null, topupTargetRiderId = null, activeChatOrderId = null;
     let pendingOnTheWayOrderId = null;
@@ -1178,6 +1345,68 @@
     let adminSoundEnabled = true;
     let seenUrgentIds = new Set();
     let hasLoadedInitialSnapshot = false;
+
+    // SUPER ADMIN MODE (Locked by default; unlocks delete/remove features)
+    // Default password is: IpilMove@Super2027 (change it by generating a new SHA-256 hash)
+    let superAdminEnabled = false;
+    const SUPER_ADMIN_KEY = 'ElonzoRobertTiwanac10162026#$';
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function updateSuperAdminUI() {
+      const btn = document.getElementById('admin-super-toggle');
+      if (!btn) return;
+      if (superAdminEnabled) {
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition animate-pulse';
+        btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Super Admin: ON</span>`;
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold flex items-center gap-1.5 transition';
+        btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Super Admin: Off</span>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.toggleSuperAdminMode = async () => {
+      if (superAdminEnabled) {
+        superAdminEnabled = false;
+        updateSuperAdminUI();
+        renderAdminDashboard();
+        showToast('Super Admin Mode disabled. Delete controls are now locked.');
+        return;
+      }
+      document.getElementById('super-admin-pass').value = '';
+      document.getElementById('super-admin-error').classList.add('hidden');
+      const m = document.getElementById('modal-super-admin');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => document.getElementById('super-admin-pass')?.focus(), 80);
+    };
+
+    document.getElementById('form-super-admin').addEventListener('submit', async e => {
+      e.preventDefault();
+      const entered = document.getElementById('super-admin-pass').value;
+      const errEl = document.getElementById('super-admin-error');
+      const [enteredHash, expectedHash] = await Promise.all([
+        sha256Hex(entered),
+        sha256Hex(SUPER_ADMIN_KEY)
+      ]);
+      if (enteredHash !== expectedHash) {
+        errEl.textContent = 'Invalid Super Admin password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      superAdminEnabled = true;
+      errEl.classList.add('hidden');
+      window.closeModal('modal-super-admin');
+      updateSuperAdminUI();
+      renderAdminDashboard();
+      showToast('Super Admin Mode enabled! Delete/remove controls are now visible.');
+    });
 
     function playAdminAlertChime() {
       if (!adminSoundEnabled) return;
@@ -1417,7 +1646,7 @@
       }
 
       if (!firebaseAuth) {
-        msgEl.textContent = 'Firebase Auth not ready.';
+        msgEl.textContent = 'Service not ready. Please try again.';
         msgEl.className = 'text-[11px] font-semibold text-rose-400';
         msgEl.classList.remove('hidden');
         return;
@@ -1528,7 +1757,7 @@
         msgEl.textContent = `This number is already registered as a ${existingUser.role}. Please sign in or use Forgot Password.`;
         msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return;
       }
-      if (!firebaseAuth) { msgEl.textContent = 'Firebase Auth not ready.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return; }
+      if (!firebaseAuth) { msgEl.textContent = 'Service not ready. Please try again.'; msgEl.className = 'text-[11px] font-semibold text-rose-400'; msgEl.classList.remove('hidden'); return; }
       btnEl.disabled = true; btnEl.textContent = 'Sending...';
       try {
         otpConfirmations[role] = await signInWithPhoneNumber(firebaseAuth, e164, ensureRecaptcha());
@@ -1704,6 +1933,8 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         icon: 'log-out'
       });
       if (!ok) return;
+      superAdminEnabled = false;
+      updateSuperAdminUI();
       document.title = 'IpilMove — Hatud na ta sa Ipil!';
       if (firebaseAuth?.currentUser) { try { await signOut(firebaseAuth); } catch {} }
       if (firebaseAuth) { signInAnonymously(firebaseAuth).catch(() => {}); }
@@ -2210,14 +2441,15 @@ document.addEventListener('click', e => {
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function calculateLivePricing() {
+    function applyPricingToUI(km, isRoad = false, roadPath = null) {
       const currentBaseFee = typeof state.baseFee === 'number' ? state.baseFee : BASE_FEE;
-      const km = haversineKm(pickupLatLng.lat, pickupLatLng.lng, dropoffLatLng.lat, dropoffLatLng.lng);
       const names = `${pickupLatLng.label} ${dropoffLatLng.label}`.toLowerCase();
       const extra = (names.includes('capitol') || names.includes('provincial') || names.includes('qhqf+6c9')) ? CAPITOL_SURCHARGE : 0;
       const fee = Math.max(currentBaseFee, Math.round(currentBaseFee + Math.max(0, km - 1) * PER_EXTRA_KM + selectedService.addon + extra));
       const rawBudget = parseFloat(document.getElementById('item-budget').value);
       const budget = Number.isFinite(rawBudget) && rawBudget > 0 ? Number(rawBudget.toFixed(2)) : 0;
+      const distLabel = document.getElementById('calc-distance-label');
+      if (distLabel) distLabel.textContent = isRoad ? 'Distance (Road)' : 'Distance (Est. Road)';
       document.getElementById('calc-distance').textContent = `${km.toFixed(2)} km`;
       const feeLabel = document.getElementById('calc-delivery-fee-label');
       if (feeLabel) {
@@ -2233,13 +2465,76 @@ document.addEventListener('click', e => {
       document.getElementById('pickup-gmaps-link').href = `https://www.google.com/maps?q=${pickupLatLng.lat},${pickupLatLng.lng}`;
       document.getElementById('dropoff-gmaps-link').href = `https://www.google.com/maps?q=${dropoffLatLng.lat},${dropoffLatLng.lng}`;
       if (routeLine) {
-        routeLine.setPath([
-          { lat: pickupLatLng.lat, lng: pickupLatLng.lng },
-          { lat: dropoffLatLng.lat, lng: dropoffLatLng.lng }
-        ]);
+        routeLine.setPath(
+          roadPath && roadPath.length
+            ? roadPath
+            : [
+                { lat: pickupLatLng.lat, lng: pickupLatLng.lng },
+                { lat: dropoffLatLng.lat, lng: dropoffLatLng.lng }
+              ]
+        );
       }
       updateHighValueCODPrompt();
       return { km: Number(km.toFixed(2)), fee, budget };
+    }
+
+    async function fetchRoadRoute(routeKey, seq) {
+      try {
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': 'AIzaSyDcEBIHIJu3106_Olyb2CjU2O0PN_HqoVY',
+            'X-Goog-FieldMask': 'routes.distanceMeters,routes.polyline.encodedPolyline'
+          },
+          body: JSON.stringify({
+            origin: {
+              location: { latLng: { latitude: pickupLatLng.lat, longitude: pickupLatLng.lng } }
+            },
+            destination: {
+              location: { latLng: { latitude: dropoffLatLng.lat, longitude: dropoffLatLng.lng } }
+            },
+            travelMode: 'DRIVE',
+            routingPreference: 'TRAFFIC_UNAWARE'
+          })
+        });
+
+        if (!res.ok) throw new Error(`Routes API HTTP ${res.status}`);
+        const data = await res.json();
+        if (seq !== routeRequestSeq) return;
+
+        const route = data?.routes?.[0];
+        if (route?.distanceMeters) {
+          const roadKm = route.distanceMeters / 1000;
+          let roadPath = null;
+
+          if (route.polyline?.encodedPolyline) {
+            const geometryLib = await google.maps.importLibrary('geometry');
+            roadPath = geometryLib.encoding.decodePath(route.polyline.encodedPolyline);
+          }
+
+          lastRouteKey = routeKey;
+          lastRoadKm = roadKm;
+          lastRoadPath = roadPath;
+          applyPricingToUI(roadKm, true, roadPath);
+        }
+      } catch (err) {
+        console.warn('Routes API fallback to Haversine estimate:', err.message);
+      }
+    }
+
+    function calculateLivePricing() {
+      const routeKey = `${pickupLatLng.lat.toFixed(5)},${pickupLatLng.lng.toFixed(5)}->${dropoffLatLng.lat.toFixed(5)},${dropoffLatLng.lng.toFixed(5)}`;
+      if (routeKey === lastRouteKey && lastRoadKm !== null) {
+        return applyPricingToUI(lastRoadKm, true, lastRoadPath);
+      }
+      const fallbackKm = haversineKm(pickupLatLng.lat, pickupLatLng.lng, dropoffLatLng.lat, dropoffLatLng.lng) * 1.25;
+      const est = applyPricingToUI(fallbackKm, false, null);
+      if (window.google?.maps && navigator.onLine) {
+        const seq = ++routeRequestSeq;
+        fetchRoadRoute(routeKey, seq);
+      }
+      return est;
     }
 
     function updateHighValueCODPrompt() {
@@ -3107,6 +3402,7 @@ document.addEventListener('click', e => {
       syncStateToCloud();
     });
     function renderAdminDashboard() {
+      updateSuperAdminUI();
       checkAdminUrgentAlerts(state.orders, state.users);
       const split = state.riderSplit || 0.8, delivered = state.orders.filter(o => o.status === 'Delivered'), gross = delivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
       document.getElementById('adm-stat-orders').textContent = state.orders.length;
@@ -3179,6 +3475,9 @@ document.addEventListener('click', e => {
               ? `<button onclick="window.adminApproveRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Save Dates &amp; Approve</button>`
               : `<button onclick="window.adminSuspendRider('${r.id}')" class="flex-1 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">Suspend</button>`}
             <button onclick="window.openRejectModal('${r.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs">Reject</button>
+            ${superAdminEnabled && r.status === 'Pending Verification'
+              ? `<button type="button" onclick="window.adminDeleteUser('${r.id}', 'rider application')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Remove pending application">Remove</button>`
+              : ''}
           </div>
         </div>
       `; }).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No riders in "${adminRiderFilter}".</div>`;
@@ -3217,7 +3516,10 @@ document.addEventListener('click', e => {
                 ${isEwallet
                   ? `<button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Pending')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">Approve Payment &amp; Dispatch</button>`
                   : `<button type="button" onclick="window.switchAdminTab('customers')" class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs transition">Check Customer ID</button>`}
-                <button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Cancelled')" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs transition">Cancel</button>
+                <button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Cancelled')" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs transition">Cancel</button>
+                ${superAdminEnabled
+                  ? `<button type="button" onclick="window.adminDeleteOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 font-bold text-xs transition" title="Delete order">Remove</button>`
+                  : ''}
               </div>
             </div>
           `;
@@ -3242,7 +3544,7 @@ document.addEventListener('click', e => {
             ${o.paymentProof ? `<div class="mt-1"><button onclick="window.openLightbox('${escapeJsAttr(o.id)} — ${escapeJsAttr(o.payment)} Ref: ${escapeJsAttr(o.paymentRef)}', '${o.paymentProof}')" class="text-[10px] font-bold text-cyan-400 underline">View Proof</button></div>` : ''}
           </td>
           <td class="py-3 px-4 text-slate-300">${o.riderName || '—'}</td>
-          <td class="py-3 px-4 space-y-1">
+          <td class="py-3 px-4 space-y-1.5">
             ${urgent
               ? `<div class="inline-flex flex-col gap-1">
                   <select disabled title="Locked until verified in Urgent Orders" class="bg-slate-900 border border-rose-500/30 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-300/80 cursor-not-allowed opacity-75">
@@ -3251,6 +3553,9 @@ document.addEventListener('click', e => {
                   <button type="button" onclick="window.switchAdminTab('urgent')" class="text-[10px] font-bold text-rose-300 hover:text-rose-200 underline text-left">Verify in Urgent Orders →</button>
                 </div>`
               : `<select onchange="window.adminUpdateOrderStatus('${o.id}',this.value,this)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-white">${[...STATUS_FLOW, 'Cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`}
+            ${superAdminEnabled
+              ? `<div><button type="button" onclick="window.adminDeleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-[10px] font-bold text-slate-400 hover:text-rose-300 transition">Delete Order</button></div>`
+              : ''}
           </td>
         </tr>`;
       }).join('');
@@ -3283,6 +3588,9 @@ document.addEventListener('click', e => {
               <button onclick="window.adminToggleBlacklist('${u.id}')" class="flex-1 py-2 rounded-xl text-xs font-bold ${u.isBlacklisted ? 'bg-cyan-500/20 text-cyan-300' : 'bg-rose-500/20 text-rose-300'}">
                 ${u.isBlacklisted ? 'Restore Account' : 'Blacklist'}
               </button>
+              ${superAdminEnabled
+                ? `<button type="button" onclick="window.adminDeleteUser('${u.id}', 'customer')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Delete customer">Delete</button>`
+                : ''}
             </div>
           </div>
         `).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No registered customers yet.</div>`;
@@ -3312,12 +3620,59 @@ document.addEventListener('click', e => {
                 ? `<span class="flex-1 py-2 rounded-xl text-xs font-bold text-center bg-rose-500/15 text-rose-300 border border-rose-500/30">Appeal Rejected</span>`
                 : `<button onclick="window.adminResolveAppeal('${u.id}', true)" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve &amp; Verify</button>
                    <button onclick="window.adminResolveAppeal('${u.id}', false)" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs">Reject Appeal</button>`}
+              ${superAdminEnabled
+                ? `<button type="button" onclick="window.adminDeleteUser('${u.id}', 'appeal')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Delete appeal">Delete</button>`
+                : ''}
             </div>
           </div>
         `).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No banned customer re-sign up appeals.</div>`;
       }
       lucide.createIcons();
     }
+    window.adminDeleteOrder = async orderId => {
+      if (!superAdminEnabled) {
+        showToast('Enable Super Admin Mode to delete orders.');
+        return;
+      }
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const ok = await showConfirm({
+        title: `Delete Order ${o.id}?`,
+        message: `Permanently remove order ${o.id} (${o.customerName} — ${o.service}) from the system? This cannot be undone.`,
+        confirmText: 'Yes, Delete Order',
+        cancelText: 'Cancel',
+        variant: 'rose',
+        icon: 'trash-2'
+      });
+      if (!ok) return;
+      state.orders = state.orders.filter(x => x.id !== orderId);
+      await syncStateToCloud();
+      showToast(`Order ${orderId} deleted.`);
+      renderAdminDashboard();
+    };
+
+    window.adminDeleteUser = async (userId, label = 'account') => {
+      if (!superAdminEnabled) {
+        showToast('Enable Super Admin Mode to remove accounts.');
+        return;
+      }
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      const ok = await showConfirm({
+        title: `Delete ${u.name}?`,
+        message: `Permanently remove this ${label} (${u.phone || 'No phone'})? This cannot be undone.`,
+        confirmText: 'Yes, Delete',
+        cancelText: 'Cancel',
+        variant: 'rose',
+        icon: 'trash-2'
+      });
+      if (!ok) return;
+      state.users = state.users.filter(x => x.id !== userId);
+      await syncStateToCloud();
+      showToast(`Removed ${u.name}.`);
+      renderAdminDashboard();
+    };
+
     window.adminToggleVerifyCustomer = async id => {
       const u = state.users.find(x => x.id === id);
       if (!u || u.isVerified) return;
@@ -3576,7 +3931,54 @@ document.addEventListener('click', e => {
       showToast(`Base delivery fee updated to ₱${next}.`);
     };
 
+    // =====================================================================
+    // THEME TOGGLE: DARK MODE (IPILMOVE MODE) vs LIGHT MODE
+    // =====================================================================
+    const THEME_KEY = 'ipilmove_theme_mode';
+
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+
+      // Update browser address bar color on mobile
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#059669');
+
+      // Pause/hide or resume/show background video
+      const video = document.getElementById('auth-bg-video');
+      if (video) {
+        if (isLight) {
+          video.pause();
+          video.classList.add('hidden');
+        } else {
+          video.classList.remove('hidden');
+          video.play().catch(() => {});
+        }
+      }
+
+      // Sync all theme toggle buttons across Auth, Customer, Rider & Admin screens
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        btn.innerHTML = isLight
+          ? `<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i><span class="theme-toggle-label">Light Mode</span>`
+          : `<i data-lucide="moon" class="w-3.5 h-3.5 text-emerald-400"></i><span class="theme-toggle-label">IpilMove Mode</span>`;
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.toggleTheme = () => {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    };
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'dark';
+      applyTheme(saved);
+    }
+
     function bootstrap() {
+      initTheme();
       loadLocal();
       document.getElementById('reg-cust-barangay').innerHTML = BARANGAYS.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
       document.getElementById('barangay-chips').innerHTML = BARANGAYS.map(b => `<button type="button" onclick="window.applyPreset('${escapeJsAttr(b.name)}')" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-900 hover:bg-emerald-500/20 text-slate-200 border border-slate-700 transition">${escapeHtml(b.name)}</button>`).join('');
