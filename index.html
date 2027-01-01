@@ -609,10 +609,11 @@
           <span class="hidden sm:inline">Alerts On</span>
         </button>
         <button onclick="window.switchAdminTab('riders')" data-atab="riders" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">Rider Queue</button>
-        <button onclick="window.switchAdminTab('orders')" data-atab="orders" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-          <span>All Orders</span>
+        <button onclick="window.switchAdminTab('urgent')" data-atab="urgent" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <span>Urgent Orders</span>
           <span id="adm-badge-orders" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold items-center justify-center animate-pulse">0</span>
         </button>
+        <button onclick="window.switchAdminTab('orders')" data-atab="orders" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition">All Orders</button>
         <button onclick="window.switchAdminTab('customers')" data-atab="customers" class="admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
           <span>Customers</span>
           <span id="adm-badge-customers" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold items-center justify-center">0</span>
@@ -640,6 +641,16 @@
           </div>
         </div>
         <div id="admin-riders-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+      <section id="admin-panel-urgent" class="hidden space-y-4 animate-slide-up">
+        <div>
+          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            Urgent Orders Needing Verification
+          </h2>
+          <p class="text-xs text-slate-400">GCash/Maya payments awaiting approval and high-value COD orders (₱1,000+).</p>
+        </div>
+        <div id="admin-urgent-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </section>
       <section id="admin-panel-orders" class="hidden space-y-4 animate-slide-up">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -887,6 +898,36 @@
     </div>
   </div>
 
+  <div id="modal-assign-rider" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="user-check" class="w-5 h-5 text-cyan-400"></i> Assign Active Rider
+          </h3>
+          <p id="assign-order-meta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="window.closeAssignRiderModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-assign-rider" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Select Active Rider *</label>
+          <select id="assign-rider-select" required
+            class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+          </select>
+          <p id="assign-rider-note" class="text-[11px] text-slate-400 mt-1.5"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="window.closeAssignRiderModal()"
+            class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Cancel</button>
+          <button type="submit"
+            class="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">Assign &amp; Accept</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <div id="modal-reject" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4 animate-slide-up">
       <h3 class="text-lg font-extrabold text-white">Reject / Request Re-upload</h3>
@@ -1002,6 +1043,12 @@
       if (val > 0) return `+${absStr}`;
       if (val < 0) return `-${absStr}`;
       return formatPHP(0);
+    }
+
+    function isUrgentOrder(o) {
+      if (!o) return false;
+      return o.status === 'Awaiting Payment' ||
+        (o.status === 'Pending' && Number(o.budget || 0) >= 1000 && o.payment === 'COD');
     }
 
     function getOrderPricingSummary(order) {
@@ -2632,8 +2679,23 @@ document.addEventListener('click', e => {
         </div>
         <div class="space-y-3"><h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Available Orders (${available.length})</h3>
           ${available.length ? available.map(o => {
-            const cn = getOrderCommission(o), ok = rider.isOnline && walletBal >= cn;
-            return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5"><div class="flex justify-between"><span class="text-sm font-extrabold text-white">${o.id} • ${o.service}</span><span class="text-xs font-extrabold text-emerald-400">Earn ${formatPHP(o.deliveryFee*split)}</span></div><p class="text-xs text-slate-300">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}: ${escapeHtml(o.details)}</p><div class="flex justify-between items-center pt-2 border-t border-slate-800"><span class="text-[11px] text-slate-400">Fee: ${formatPHP(cn)}</span><button ${ok?'':'disabled'} onclick="window.riderAcceptOrder('${o.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${ok?'bg-orange-500 text-slate-950':'bg-slate-800 text-slate-500'}">${walletBal<cn?'Low Wallet':'Accept Order'}</button></div></div>`;
+            const cn = getOrderCommission(o);
+            const urgent = isUrgentOrder(o);
+            const ok = !urgent && rider.isOnline && walletBal >= cn;
+            return `<div class="bg-slate-900 border ${urgent ? 'border-rose-500/40' : 'border-slate-800'} rounded-2xl p-4 space-y-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <span class="text-sm font-extrabold text-white">${o.id} • ${o.service}</span>
+                  ${urgent ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">Awaiting Admin Verification</div>` : ''}
+                </div>
+                <span class="text-xs font-extrabold text-emerald-400">Earn ${formatPHP(o.deliveryFee*split)}</span>
+              </div>
+              <p class="text-xs text-slate-300">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}: ${escapeHtml(o.details)}</p>
+              <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+                <span class="text-[11px] text-slate-400">Fee: ${formatPHP(cn)}</span>
+                <button ${ok?'':'disabled'} onclick="window.riderAcceptOrder('${o.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${ok?'bg-orange-500 text-slate-950':'bg-slate-800 text-slate-500 cursor-not-allowed'}">${urgent ? 'Locked (Verification)' : walletBal<cn ? 'Low Wallet' : 'Accept Order'}</button>
+              </div>
+            </div>`;
           }).join('') : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">No pending orders.</div>`}
         </div>`;
       lucide.createIcons();
@@ -2742,6 +2804,10 @@ document.addEventListener('click', e => {
     // Confirmed Accept Order
     window.riderAcceptOrder = async orderId => {
       const o = state.orders.find(x => x.id === orderId); if (!o || o.status !== 'Pending') return;
+      if (isUrgentOrder(o)) {
+        showToast('This order is locked pending Admin verification.');
+        return;
+      }
       const r = state.users.find(u => u.id === currentUser.id) || currentUser;
       if (getRiderDocAlerts(r).hasExpired) { showToast("Your Driver's License or OR/CR has expired. Please upload an updated document."); renderRiderDashboard(); return; }
       const comm = getOrderCommission(o);
@@ -2876,10 +2942,11 @@ document.addEventListener('click', e => {
     // ADMIN DASHBOARD
     window.switchAdminTab = tab => {
       document.getElementById('admin-panel-riders').classList.toggle('hidden', tab !== 'riders');
+      document.getElementById('admin-panel-urgent').classList.toggle('hidden', tab !== 'urgent');
       document.getElementById('admin-panel-orders').classList.toggle('hidden', tab !== 'orders');
       document.getElementById('admin-panel-customers').classList.toggle('hidden', tab !== 'customers');
       document.getElementById('admin-panel-appeals').classList.toggle('hidden', tab !== 'appeals');
-      document.querySelectorAll('.admin-top-tab').forEach(b => b.className = b.dataset.atab === tab ? 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition' : 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition');
+      document.querySelectorAll('.admin-top-tab').forEach(b => b.className = b.dataset.atab === tab ? 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5' : 'admin-top-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5');
     };
     window.setAdminRiderFilter = f => { adminRiderFilter = f; renderAdminDashboard(); };
     window.openTopUpModal = id => {
@@ -2979,10 +3046,58 @@ document.addEventListener('click', e => {
           </div>
         </div>
       `; }).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No riders in "${adminRiderFilter}".</div>`;
+      const urgentOrdersList = state.orders.filter(o =>
+        o.status === 'Awaiting Payment' ||
+        (o.status === 'Pending' && Number(o.budget || 0) >= 1000 && o.payment === 'COD')
+      );
+      const urgentWrap = document.getElementById('admin-urgent-list');
+      if (urgentWrap) {
+        urgentWrap.innerHTML = urgentOrdersList.length ? urgentOrdersList.map(o => {
+          const p = getOrderPricingSummary(o);
+          const isEwallet = o.status === 'Awaiting Payment';
+          return `
+            <div class="bg-slate-900 border ${isEwallet ? 'border-cyan-500/50' : 'border-amber-500/50'} rounded-3xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-white">${o.id} • ${escapeHtml(o.service)}</h3>
+                  <p class="text-xs text-slate-400">${escapeHtml(o.customerName)} • ${escapeHtml(o.phone || 'No phone')}</p>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${isEwallet ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                  ${isEwallet ? `${escapeHtml(o.payment)} Payment Proof` : 'High-Value COD (₱1,000+)'}
+                </span>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs space-y-1">
+                <p class="text-slate-300"><span class="text-slate-400">Route:</span> ${escapeHtml(o.pickup?.label || '—')} → ${escapeHtml(o.dropoff?.label || '—')}</p>
+                <p class="text-slate-300"><span class="text-slate-400">Fee / Est. Total:</span> <strong class="text-emerald-400">${formatPHP(o.deliveryFee)}</strong> • <strong class="text-orange-400">${formatPHP(p.estimatedTotal)}</strong></p>
+                ${o.paymentRef ? `<p class="text-slate-300"><span class="text-slate-400">Ref #:</span> <strong class="text-white">${escapeHtml(o.paymentRef)}</strong></p>` : ''}
+              </div>
+              ${o.paymentProof ? `
+                <button type="button" onclick="window.openLightbox('${escapeJsAttr(o.id)} — ${escapeJsAttr(o.payment)} Ref: ${escapeJsAttr(o.paymentRef)}', '${o.paymentProof}')"
+                  class="w-full py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition">
+                  View Payment Proof
+                </button>
+              ` : ''}
+              <div class="flex gap-2">
+                ${isEwallet
+                  ? `<button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Pending')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">Approve Payment &amp; Dispatch</button>`
+                  : `<button type="button" onclick="window.switchAdminTab('customers')" class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs transition">Check Customer ID</button>`}
+                <button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Cancelled')" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs transition">Cancel</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No urgent orders needing verification right now.</div>`;
+      }
       document.getElementById('admin-orders-tbody').innerHTML = state.orders.map(o => {
         const p = getOrderPricingSummary(o);
-        return `<tr>
-          <td class="py-3 px-4 font-bold text-white">${o.id}<div class="text-[10px] text-slate-400">${o.service} • ${o.payment}</div></td>
+        const urgent = isUrgentOrder(o);
+        const urgentTag = urgent
+          ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+              Urgent Verification
+            </div>`
+          : '';
+        return `<tr class="${urgent ? 'bg-rose-950/15' : ''}">
+          <td class="py-3 px-4 font-bold text-white">${o.id}<div class="text-[10px] text-slate-400">${o.service} • ${o.payment}</div>${urgentTag}</td>
           <td class="py-3 px-4 text-slate-300">${escapeHtml(o.customerName)}</td>
           <td class="py-3 px-4 text-slate-300">${escapeHtml(o.pickup?.label || '—')} → ${escapeHtml(o.dropoff?.label || '—')}</td>
           <td class="py-3 px-4 font-bold text-emerald-400">
@@ -2992,9 +3107,14 @@ document.addEventListener('click', e => {
           </td>
           <td class="py-3 px-4 text-slate-300">${o.riderName || '—'}</td>
           <td class="py-3 px-4 space-y-1">
-            ${o.status === 'Awaiting Payment'
-              ? `<button onclick="window.adminUpdateOrderStatus('${o.id}','Pending')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[10px]">Approve Payment</button>`
-              : `<select onchange="window.adminUpdateOrderStatus('${o.id}',this.value,this)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-white">${STATUS_FLOW.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`}
+            ${urgent
+              ? `<div class="inline-flex flex-col gap-1">
+                  <select disabled title="Locked until verified in Urgent Orders" class="bg-slate-900 border border-rose-500/30 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-300/80 cursor-not-allowed opacity-75">
+                    <option selected>${escapeHtml(o.status)} (Locked)</option>
+                  </select>
+                  <button type="button" onclick="window.switchAdminTab('urgent')" class="text-[10px] font-bold text-rose-300 hover:text-rose-200 underline text-left">Verify in Urgent Orders →</button>
+                </div>`
+              : `<select onchange="window.adminUpdateOrderStatus('${o.id}',this.value,this)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-white">${[...STATUS_FLOW, 'Cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>`}
           </td>
         </tr>`;
       }).join('');
@@ -3192,8 +3312,56 @@ document.addEventListener('click', e => {
 
       showToast(`Rejection note sent to ${r.name}.`);
     };
+    let pendingAssignOrderId = null;
+    let pendingAssignSelectEl = null;
+
+    window.closeAssignRiderModal = () => {
+      if (pendingAssignSelectEl && pendingAssignOrderId) {
+        const o = state.orders.find(x => x.id === pendingAssignOrderId);
+        if (o) pendingAssignSelectEl.value = o.status;
+      }
+      pendingAssignOrderId = null;
+      pendingAssignSelectEl = null;
+      window.closeModal('modal-assign-rider');
+    };
+
     window.adminUpdateOrderStatus = async (orderId, status, selectEl) => {
-      const o = state.orders.find(x => x.id === orderId); if (!o || o.status === status) return;
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o || o.status === status) return;
+
+      if (status === 'Accepted') {
+        const activeRiders = state.users.filter(u =>
+          u.role === 'rider' &&
+          u.status === 'Approved' &&
+          !getRiderDocAlerts(u).hasExpired
+        );
+
+        if (!activeRiders.length) {
+          showToast('No approved active riders available to assign.');
+          if (selectEl) selectEl.value = o.status;
+          return;
+        }
+
+        // Put ONLINE riders at the top of the list
+        activeRiders.sort((a, b) => (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0));
+
+        pendingAssignOrderId = orderId;
+        pendingAssignSelectEl = selectEl || null;
+
+        document.getElementById('assign-order-meta').textContent = `${o.id} • ${o.service} • ${o.customerName}`;
+        const riderSelect = document.getElementById('assign-rider-select');
+        riderSelect.innerHTML = activeRiders.map(r =>
+          `<option value="${r.id}" ${o.riderId === r.id ? 'selected' : ''}>${r.isOnline ? '🟢' : '⚪'} ${escapeHtml(r.name)} (${escapeHtml(r.plateNumber || 'No plate')}) — Wallet: ${formatPHP(getRiderBalance(r))}</option>`
+        ).join('');
+        document.getElementById('assign-rider-note').textContent = `Commission fee for this order: ${formatPHP(getOrderCommission(o))}. Selecting a rider will assign and mark the order as Accepted.`;
+
+        const m = document.getElementById('modal-assign-rider');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
       const ok = await showConfirm({
         title: 'Update Order Status?',
         message: `Change ${orderId} from "${o.status}" to "${status}"?${status === 'Delivered' ? ' Platform commission will be deducted if not already deducted.' : ''}`,
@@ -3202,8 +3370,32 @@ document.addEventListener('click', e => {
         icon: 'refresh-cw'
       });
       if (!ok) { if (selectEl) selectEl.value = o.status; return; }
-      o.status = status; if (status === 'Delivered') deductCommissionForOrder(o); await syncStateToCloud(); showToast(`${orderId} → ${status}`); renderAdminDashboard();
+      o.status = status;
+      if (status === 'Delivered') deductCommissionForOrder(o);
+      await syncStateToCloud();
+      showToast(`${orderId} → ${status}`);
+      renderAdminDashboard();
     };
+
+    document.getElementById('form-assign-rider').addEventListener('submit', async e => {
+      e.preventDefault();
+      const o = state.orders.find(x => x.id === pendingAssignOrderId);
+      const riderId = document.getElementById('assign-rider-select').value;
+      const r = state.users.find(u => u.id === riderId && u.role === 'rider');
+      if (!o || !r) return;
+
+      o.status = 'Accepted';
+      o.riderId = r.id;
+      o.riderName = r.name;
+
+      pendingAssignOrderId = null;
+      pendingAssignSelectEl = null;
+      window.closeModal('modal-assign-rider');
+
+      await syncStateToCloud();
+      showToast(`${o.id} assigned to ${r.name} (Accepted)!`);
+      renderAdminDashboard();
+    });
     document.getElementById('admin-commission-select').addEventListener('change', async e => {
       const prev = state.riderSplit || 0.8;
       const next = parseFloat(e.target.value) || 0.8;
