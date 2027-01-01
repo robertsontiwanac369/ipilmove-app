@@ -228,7 +228,7 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password *</label>
                 <div class="relative">
-                  <input id="reg-cust-password" type="password" required minlength="4" placeholder="Create password"
+                  <input id="reg-cust-password" type="password" required minlength="6" placeholder="Create password (min 6)"
                     class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-4 py-3 pr-11 text-sm text-white placeholder-slate-500 outline-none transition" />
                   <button type="button" onclick="window.togglePassword('reg-cust-password', this)"
                     class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition" aria-label="Toggle password visibility">
@@ -301,7 +301,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password *</label>
               <div class="relative">
-                <input id="reg-rider-password" type="password" required minlength="4" placeholder="Create password"
+                <input id="reg-rider-password" type="password" required minlength="6" placeholder="Create password (min 6)"
                   class="w-full bg-slate-950 border border-slate-700/80 focus:border-orange-500 rounded-xl px-4 py-2.5 pr-11 text-sm text-white outline-none" />
                 <button type="button" onclick="window.togglePassword('reg-rider-password', this)"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition" aria-label="Toggle password visibility">
@@ -741,7 +741,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">New Password *</label>
             <div class="relative">
-              <input id="forgot-new-password" type="password" minlength="4" placeholder="Enter new password"
+              <input id="forgot-new-password" type="password" minlength="6" placeholder="Enter new password (min 6)"
                 class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-4 py-2.5 pr-11 text-sm text-white outline-none" />
               <button type="button" onclick="window.togglePassword('forgot-new-password', this)"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition" aria-label="Toggle password visibility">
@@ -954,8 +954,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBNMTow5avyrEdienu29JNqNo_Rx52elus",
@@ -1028,7 +1029,7 @@
       if (!target) return null;
       return state.users.find(u => u.role === 'customer' && u.isBlacklisted && normalizeName(u.name) === target) || null;
     }
-    let firebaseAuth = null, db = null, usingCloud = false, recaptchaVerifier = null;
+    let firebaseAuth = null, db = null, storage = null, usingCloud = false, recaptchaVerifier = null;
     let otpConfirmations = { customer: null, rider: null }, otpVerified = { customer: false, rider: false };
 
     function getSeedState() { return { riderSplit: 0.8, baseFee: BASE_FEE, users: [], orders: [] }; }
@@ -1274,19 +1275,35 @@
       }
     }
 
+    let ensureCloudConnectionFn = null;
+
     function initFirebase() {
       try {
         const app = initializeApp(firebaseConfig);
         try { getAnalytics(app); } catch {}
-        firebaseAuth = getAuth(app); db = getFirestore(app); usingCloud = true;
+        firebaseAuth = getAuth(app); db = getFirestore(app); storage = getStorage(app); usingCloud = true;
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
         let unsubscribeState = null;
 
+        const setStatusUI = (online) => {
+          if (!dot || !label) return;
+          if (online) {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+            label.textContent = 'IpilMove';
+          } else {
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+            label.textContent = navigator.onLine ? 'Reconnecting...' : 'Local Mode';
+          }
+        };
+
         const startStateListener = () => {
-          if (unsubscribeState) unsubscribeState();
+          if (!db) return;
+          if (unsubscribeState) {
+            try { unsubscribeState(); } catch {}
+            unsubscribeState = null;
+          }
           unsubscribeState = onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
-            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-            if (label) label.textContent = 'IpilMove';
+            setStatusUI(true);
             if (snap.exists()) {
               const data = snap.data() || {};
               state = {
@@ -1304,24 +1321,35 @@
               checkAdminUrgentAlerts(state.orders, state.users);
               if (activeChatOrderId) renderChatMessages();
             } else { syncStateToCloud(); }
-          }, () => {
-            if (label) label.textContent = 'Local Mode';
-            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          }, (err) => {
+            console.warn('Firestore snapshot error:', err.message);
+            setStatusUI(false);
+            if (navigator.onLine) {
+              setTimeout(() => ensureCloudConnectionFn?.(), 5000);
+            }
           });
         };
 
-        // Always ensure authenticated before listening (prevents Local Mode race condition)
-        if (firebaseAuth.currentUser) {
-          startStateListener();
-        } else {
-          signInAnonymously(firebaseAuth)
-            .then(() => startStateListener())
-            .catch(err => {
-              console.warn('Anon auth:', err.message);
-              if (label) label.textContent = 'Local Mode';
-              if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-            });
-        }
+        const ensureCloudConnection = async () => {
+          if (!navigator.onLine || !firebaseAuth || !db) {
+            setStatusUI(false);
+            return;
+          }
+          try {
+            if (!firebaseAuth.currentUser) {
+              await signInAnonymously(firebaseAuth);
+            } else {
+              await firebaseAuth.currentUser.getIdToken(false).catch(() => {});
+            }
+            startStateListener();
+          } catch (err) {
+            console.warn('Reconnect failed:', err.message);
+            setStatusUI(false);
+          }
+        };
+
+        ensureCloudConnectionFn = ensureCloudConnection;
+        ensureCloudConnection();
       } catch { usingCloud = false; }
     }
 
@@ -1336,6 +1364,11 @@
       const target = toE164PH(rawPhone);
       if (!target) return null;
       return state.users.find(u => toE164PH(u.phone || '') === target) || null;
+    }
+    function phoneToAuthEmail(rawPhone) {
+      const e164 = toE164PH(rawPhone);
+      const digits = e164.replace(/\D/g, '');
+      return digits ? `${digits}@ipilmove.app` : '';
     }
 
     let forgotOtpConfirmation = null;
@@ -1453,18 +1486,25 @@
       e.preventDefault();
       if (!forgotOtpVerified || !forgotTargetUserId) return;
       const newPass = document.getElementById('forgot-new-password').value;
-      if (!newPass || newPass.length < 4) {
-        showToast('Password must be at least 4 characters.');
+      if (!newPass || newPass.length < 6) {
+        showToast('Password must be at least 6 characters.');
         return;
       }
       const user = state.users.find(u => u.id === forgotTargetUserId);
       if (!user) return;
-      user.password = newPass;
-      await syncStateToCloud();
-      window.closeModal('modal-forgot-password');
-      document.getElementById('signin-identifier').value = user.phone;
-      document.getElementById('signin-password').value = '';
-      showToast('Password updated! You can now sign in.');
+      try {
+        if (firebaseAuth?.currentUser) {
+          await updatePassword(firebaseAuth.currentUser, newPass);
+        }
+        delete user.password;
+        await syncStateToCloud();
+        window.closeModal('modal-forgot-password');
+        document.getElementById('signin-identifier').value = user.phone;
+        document.getElementById('signin-password').value = '';
+        showToast('Password updated securely! You can now sign in.');
+      } catch (err) {
+        showToast(`Could not update password: ${err.message}`);
+      }
     });
     function ensureRecaptcha() {
       if (!firebaseAuth) return null;
@@ -1545,6 +1585,21 @@
         hasWarning: alerts.some(a => a.level === 'warning')
       };
     }
+    async function uploadImageToStorage(dataUrl, folder, fileName) {
+      if (!dataUrl || !dataUrl.startsWith('data:')) return dataUrl || '';
+      if (!storage || !usingCloud) return dataUrl;
+      try {
+        const cleanName = `${fileName}_${Date.now()}.jpg`;
+        const storageRef = ref(storage, `ipilmove/${folder}/${cleanName}`);
+        await uploadString(storageRef, dataUrl, 'data_url');
+        return await getDownloadURL(storageRef);
+      } catch (err) {
+        console.warn('Firebase Storage upload failed:', err);
+        showToast('Image upload failed — please check your connection and try again.');
+        throw err;
+      }
+    }
+
     function compressImageFile(file, maxWidth = 720, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1667,6 +1722,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         localStorage.setItem(SESSION_KEY, JSON.stringify({ id: cred.user.uid, role: 'admin' }));
         err.classList.add('hidden');
         window.closeModal('modal-admin-login');
+        ensureCloudConnectionFn?.();
         renderActiveScreen();
         showToast('Welcome to Admin Dashboard.');
       } catch {
@@ -1683,6 +1739,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
           currentUser = { id: cred.user.uid, role: 'admin', name: 'IpilMove Admin', email: cred.user.email };
           localStorage.setItem(SESSION_KEY, JSON.stringify({ id: cred.user.uid, role: 'admin' }));
           errEl.classList.add('hidden');
+          ensureCloudConnectionFn?.();
           renderActiveScreen();
         } catch {
           errEl.textContent = 'Invalid admin credentials.';
@@ -1690,8 +1747,26 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         }
         return;
       }
-      const found = state.users.find(u => ((u.phone || '').replace(/\s+/g,'').toLowerCase() === iden.replace(/\s+/g,'') || (u.email || '').toLowerCase() === iden) && u.password === pass);
+      const found = state.users.find(u => (u.phone || '').replace(/\s+/g,'').toLowerCase() === iden.replace(/\s+/g,'') || (u.email || '').toLowerCase() === iden);
       if (!found) { errEl.textContent = 'Account not found or wrong password.'; errEl.classList.remove('hidden'); return; }
+      const authEmail = found.authEmail || phoneToAuthEmail(found.phone) || (found.email || '').toLowerCase();
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, authEmail, pass);
+      } catch {
+        // One-time migration for old accounts that still have a plain-text password in Firestore
+        if (found.password && found.password === pass && pass.length >= 6) {
+          try {
+            await createUserWithEmailAndPassword(firebaseAuth, authEmail, pass);
+            found.authEmail = authEmail;
+            delete found.password;
+            await syncStateToCloud();
+          } catch {
+            errEl.textContent = 'Account not found or wrong password.'; errEl.classList.remove('hidden'); return;
+          }
+        } else {
+          errEl.textContent = 'Account not found or wrong password.'; errEl.classList.remove('hidden'); return;
+        }
+      }
       if (found.isBlacklisted) {
         errEl.textContent = 'This phone number has been blacklisted. Contact IpilMove Admin.';
         errEl.classList.remove('hidden');
@@ -1707,7 +1782,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         errEl.classList.remove('hidden');
         return;
       }
-      errEl.classList.add('hidden'); currentUser = found; localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, role: found.role })); renderActiveScreen();
+      errEl.classList.add('hidden'); currentUser = found; localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, role: found.role })); ensureCloudConnectionFn?.(); renderActiveScreen();
     });
     document.getElementById('form-reg-customer').addEventListener('submit', async e => {
       e.preventDefault();
@@ -1756,21 +1831,43 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
       });
       if (!ok) return;
 
+      let uploadedAppealIdUrl = '';
+      if (bannedMatch && regCustAppealIdDataUrl) {
+        showToast('Uploading ID photo...');
+        uploadedAppealIdUrl = await uploadImageToStorage(
+          regCustAppealIdDataUrl,
+          'customer_appeals',
+          phone.replace(/\D/g, '')
+        );
+      }
+
+      const custPass = document.getElementById('reg-cust-password').value;
+      const custAuthEmail = phoneToAuthEmail(phone);
+      let custAuthUid = '';
+      try {
+        const cred = await createUserWithEmailAndPassword(firebaseAuth, custAuthEmail, custPass);
+        custAuthUid = cred.user.uid;
+      } catch (err) {
+        showToast(err.code === 'auth/email-already-in-use' ? 'Phone number already has an account.' : `Sign up failed: ${err.message}`);
+        return;
+      }
+
       const newUser = {
         id: 'cust-' + Date.now(),
+        authUid: custAuthUid,
+        authEmail: custAuthEmail,
         role: 'customer',
         name,
         phone,
         email,
         barangay,
-        password: document.getElementById('reg-cust-password').value,
         phoneVerified: otpVerified.customer,
         status: bannedMatch ? 'Pending Appeal' : 'Active',
         isVerified: false,
         isBannedAppeal: !!bannedMatch,
         appealStatus: bannedMatch ? 'Pending' : '',
         matchedBannedUserId: bannedMatch ? bannedMatch.id : '',
-        idPhoto: bannedMatch ? regCustAppealIdDataUrl : '',
+        idPhoto: uploadedAppealIdUrl,
         idStatus: bannedMatch ? 'Pending Appeal' : '',
         cancelCount: 0,
         isBlacklisted: false,
@@ -1876,23 +1973,43 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
       });
       if (!okConfirm) return;
 
+      showToast('Uploading rider documents...');
+      const safePhone = phone.replace(/\D/g, '');
+      const [licenseUrl, orcrUrl1, orcrUrl2] = await Promise.all([
+        uploadImageToStorage(regLicenseDataUrl, 'rider_docs', `${safePhone}_license`),
+        uploadImageToStorage(regOrcrDataUrl, 'rider_docs', `${safePhone}_orcr1`),
+        regOrcrDataUrl2 ? uploadImageToStorage(regOrcrDataUrl2, 'rider_docs', `${safePhone}_orcr2`) : Promise.resolve('')
+      ]);
+
       const ok = evaluateExpiry(licExp).code !== 'expired' && evaluateExpiry(orcrExp).code !== 'expired';
+      const riderPass = document.getElementById('reg-rider-password').value;
+      const riderAuthEmail = phoneToAuthEmail(phone);
+      let riderAuthUid = '';
+      try {
+        const cred = await createUserWithEmailAndPassword(firebaseAuth, riderAuthEmail, riderPass);
+        riderAuthUid = cred.user.uid;
+      } catch (err) {
+        showToast(err.code === 'auth/email-already-in-use' ? 'Phone number already has an account.' : `Sign up failed: ${err.message}`);
+        return;
+      }
+
       const newRider = {
         id: 'rider-' + Date.now(),
+        authUid: riderAuthUid,
+        authEmail: riderAuthEmail,
         role: 'rider',
         name,
         phone,
         email: document.getElementById('reg-rider-email').value.trim(),
-        password: document.getElementById('reg-rider-password').value,
         phoneVerified: otpVerified.rider,
         vehicleType,
         plateNumber,
         licenseNumber: document.getElementById('reg-license-num').value.trim().toUpperCase(),
         licenseExp: licExp,
-        licensePhoto: regLicenseDataUrl,
+        licensePhoto: licenseUrl,
         orcrExp: orcrExp,
-        orcrPhoto: regOrcrDataUrl,
-        orcrPhoto2: regOrcrDataUrl2 || '',
+        orcrPhoto: orcrUrl1,
+        orcrPhoto2: orcrUrl2,
         status: ok ? 'Pending Verification' : 'Action Needed / Expired',
         isOnline: false,
         walletBalance: 0,
@@ -2408,6 +2525,16 @@ document.addEventListener('click', e => {
         });
         return;
       }
+      let uploadedProofUrl = '';
+      if (isEwallet) {
+        showToast('Uploading payment proof...');
+        uploadedProofUrl = await uploadImageToStorage(
+          paymentProofDataUrl,
+          'payment_proofs',
+          `order_${currentUser.id}`
+        );
+      }
+
       const order = {
         id: 'IMV-' + Math.floor(1000 + Math.random() * 9000),
         createdAt: new Date().toISOString(),
@@ -2427,7 +2554,7 @@ document.addEventListener('click', e => {
         payment,
         status: isEwallet ? 'Awaiting Payment' : 'Pending',
         paymentRef: isEwallet ? paymentRef : '',
-        paymentProof: isEwallet ? paymentProofDataUrl : '',
+        paymentProof: isEwallet ? uploadedProofUrl : '',
         riderId: '',
         riderName: '',
         messages: [],
@@ -2468,10 +2595,12 @@ document.addEventListener('click', e => {
         const file = e.target.files?.[0];
         if (!file) return;
         if (!validateUploadSize(file)) return;
+        showToast('Uploading Valid ID...');
         const dataUrl = await compressImageFile(file);
+        const idUrl = await uploadImageToStorage(dataUrl, 'customer_ids', currentUser.id);
         const u = state.users.find(x => x.id === currentUser.id);
         if (u) {
-          u.idPhoto = dataUrl;
+          u.idPhoto = idUrl;
           u.idStatus = 'Pending';
           currentUser = u;
           await syncStateToCloud();
@@ -2786,10 +2915,17 @@ document.addEventListener('click', e => {
         const u = state.users.find(x => x.id === rider.id); if (!u) return;
         u.licenseNumber = document.getElementById('resub-license-num').value.trim().toUpperCase();
         u.licenseExp = document.getElementById('resub-license-exp').value;
-        u.licensePhoto = resubLicUrl;
+        showToast('Uploading updated documents...');
+        const [resubLicUrlFinal, resubOrcrUrlFinal, resubOrcrUrl2Final] = await Promise.all([
+          uploadImageToStorage(resubLicUrl, 'rider_docs', `${rider.id}_license_resub`),
+          uploadImageToStorage(resubOrcrUrl, 'rider_docs', `${rider.id}_orcr1_resub`),
+          resubOrcrUrl2 ? uploadImageToStorage(resubOrcrUrl2, 'rider_docs', `${rider.id}_orcr2_resub`) : Promise.resolve('')
+        ]);
+
+        u.licensePhoto = resubLicUrlFinal;
         u.orcrExp = document.getElementById('resub-orcr-exp').value;
-        u.orcrPhoto = resubOrcrUrl;
-        u.orcrPhoto2 = resubOrcrUrl2 || u.orcrPhoto2 || '';
+        u.orcrPhoto = resubOrcrUrlFinal;
+        u.orcrPhoto2 = resubOrcrUrl2Final || u.orcrPhoto2 || '';
         u.status = 'Pending Verification';
         u.isOnline = false;
         u.adminNote = '';
@@ -3457,10 +3593,13 @@ document.addEventListener('click', e => {
     });
 
     window.addEventListener('online', () => {
-      const dot = document.getElementById('auth-sync-dot');
-      const label = document.getElementById('auth-sync-label');
-      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-      if (label) label.textContent = 'IpilMove';
+      ensureCloudConnectionFn?.();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        ensureCloudConnectionFn?.();
+      }
     });
 
     bootstrap();
