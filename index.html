@@ -1121,7 +1121,17 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, updatePassword, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  arrayUnion,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
     import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 
     const firebaseConfig = {
@@ -1219,6 +1229,70 @@
         (o.status === 'Pending' && Number(o.budget || 0) >= 1000 && o.payment === 'COD');
     }
 
+    function getOrderActiveCountForRider(riderId) {
+      return (state.orders || []).filter(o =>
+        o && o.riderId === riderId && o.status !== 'Delivered' && o.status !== 'Cancelled'
+      ).length;
+    }
+
+    function getOnlineApprovedRiders() {
+      return (state.users || []).filter(u =>
+        u.role === 'rider' &&
+        u.status === 'Approved' &&
+        u.isOnline &&
+        !getRiderDocAlerts(u).hasExpired
+      );
+    }
+
+    function getFifoEscalationInfo(order) {
+      if (!order || order.status !== 'Pending' || isUrgentOrder(order)) {
+        return { overdue: false, minutesWait: 0, threshold: 0, reason: '' };
+      }
+      // Only the oldest Pending non-urgent order is "first in line"
+      const fifoQueue = (state.orders || [])
+        .filter(o => o && o.status === 'Pending' && !isUrgentOrder(o))
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+
+      if (!fifoQueue.length || fifoQueue[0].id !== order.id) {
+        return { overdue: false, minutesWait: 0, threshold: 0, reason: '' };
+      }
+
+      const onlineRiders = getOnlineApprovedRiders();
+      if (!onlineRiders.length) {
+        return { overdue: false, minutesWait: 0, threshold: 0, reason: '' };
+      }
+
+      const idleRiders = onlineRiders.filter(r => getOrderActiveCountForRider(r.id) === 0);
+      const createdMs = new Date(order.createdAt || Date.now()).getTime();
+      const minutesWait = (Date.now() - createdMs) / 60000;
+
+      if (idleRiders.length > 0) {
+        return {
+          overdue: minutesWait >= 3,
+          minutesWait: Math.floor(minutesWait),
+          threshold: 3,
+          reason: `${idleRiders.length} idle rider${idleRiders.length === 1 ? '' : 's'} online — unaccepted for 3+ min`
+        };
+      }
+
+      return {
+        overdue: minutesWait >= 5,
+        minutesWait: Math.floor(minutesWait),
+        threshold: 5,
+        reason: `All ${onlineRiders.length} online rider${onlineRiders.length === 1 ? '' : 's'} busy — unaccepted for 5+ min`
+      };
+    }
+
+    // Re-check FIFO SLA alerts every 15 seconds while Admin is viewing the dashboard
+    setInterval(() => {
+      if (currentUser && currentUser.role === 'admin') {
+        checkAdminUrgentAlerts(state.orders, state.users);
+        if (!document.getElementById('admin-panel-urgent')?.classList.contains('hidden')) {
+          renderAdminDashboard();
+        }
+      }
+    }, 15000);
+
     function getOrderPricingSummary(order) {
       const fee = Number(order?.deliveryFee || 0);
       const estBudget = Number(order?.budget || 0);
@@ -1312,16 +1386,27 @@
       });
     }
 
-    function deductCommissionForOrder(order) {
+    async function deductCommissionForOrder(order) {
       if (!order || order.commissionDeducted || !order.riderId) return false;
-      const rider = state.users.find(u => u.id === order.riderId);
-      if (!rider) return false;
       const comm = getOrderCommission(order);
       if (comm <= 0) return false;
-      rider.walletBalance = Number((getRiderBalance(rider) - comm).toFixed(2));
-      if (!Array.isArray(rider.walletHistory)) rider.walletHistory = [];
-      rider.walletHistory.unshift({ type: 'commission', amount: -comm, note: `Commission for ${order.id}`, date: new Date().toISOString() });
-      order.commissionDeducted = true; order.commissionAmount = comm;
+      if (usingCloud && db) {
+        await runTransaction(db, async (tx) => {
+          const oRef = doc(db, 'orders', order.id);
+          const rRef = doc(db, 'users', order.riderId);
+          const [oSnap, rSnap] = await Promise.all([tx.get(oRef), tx.get(rRef)]);
+          if (!oSnap.exists() || oSnap.data().commissionDeducted || !rSnap.exists()) return;
+          const curBal = Number(rSnap.data().walletBalance || 0);
+          tx.update(rRef, {
+            walletBalance: Number((curBal - comm).toFixed(2)),
+            walletHistory: arrayUnion({ type: 'commission', amount: -comm, note: `Commission for ${order.id}`, date: new Date().toISOString() })
+          });
+          tx.update(oRef, { commissionDeducted: true, commissionAmount: comm });
+        });
+      }
+      order.commissionDeducted = true;
+      order.commissionAmount = comm;
+      saveLocal();
       return true;
     }
 
@@ -1330,14 +1415,55 @@
       try { const raw = localStorage.getItem(STORAGE_KEY); state = raw ? JSON.parse(raw) : getSeedState(); if (!raw) saveLocal(); }
       catch { state = getSeedState(); }
     }
-    async function syncStateToCloud() {
+    async function saveUser(user) {
+      saveLocal();
+      if (usingCloud && db && user?.id) {
+        try {
+          await setDoc(doc(db, 'users', user.id), user, { merge: true });
+        } catch (err) {
+          console.warn('saveUser error:', err.message);
+          showToast('Connection lost — please refresh and check your account.');
+        }
+      }
+    }
+    async function saveOrder(order) {
+      saveLocal();
+      if (usingCloud && db && order?.id) {
+        try {
+          await setDoc(doc(db, 'orders', order.id), order, { merge: true });
+        } catch (err) {
+          console.warn('saveOrder error:', err.message);
+          showToast('Connection lost — please refresh and check your order.');
+        }
+      }
+    }
+    async function saveSettings(partial) {
       saveLocal();
       if (usingCloud && db) {
         try {
-          await setDoc(doc(db, 'ipilmove', 'state'), state);
+          await setDoc(doc(db, 'settings', 'config'), partial, { merge: true });
         } catch (err) {
-          console.warn('Firestore write:', err.message);
-          showToast('Connection lost — please refresh and check your order.');
+          console.warn('saveSettings error:', err.message);
+        }
+      }
+    }
+    async function deleteUserDoc(userId) {
+      saveLocal();
+      if (usingCloud && db && userId) {
+        try {
+          await deleteDoc(doc(db, 'users', userId));
+        } catch (err) {
+          console.warn('deleteUserDoc error:', err.message);
+        }
+      }
+    }
+    async function deleteOrderDoc(orderId) {
+      saveLocal();
+      if (usingCloud && db && orderId) {
+        try {
+          await deleteDoc(doc(db, 'orders', orderId));
+        } catch (err) {
+          console.warn('deleteOrderDoc error:', err.message);
         }
       }
     }
@@ -1346,16 +1472,8 @@
     let seenUrgentIds = new Set();
     let hasLoadedInitialSnapshot = false;
 
-    // SUPER ADMIN MODE (Locked by default; unlocks delete/remove features)
-    // Default password is: IpilMove@Super2027 (change it by generating a new SHA-256 hash)
+    // SUPER ADMIN MODE (Locked by default; unlocked only by re-authenticating your real Admin account)
     let superAdminEnabled = false;
-    const SUPER_ADMIN_KEY = 'ElonzoRobertTiwanac10162026#$';
-
-    async function sha256Hex(text) {
-      const data = new TextEncoder().encode(text);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
 
     function updateSuperAdminUI() {
       const btn = document.getElementById('admin-super-toggle');
@@ -1391,21 +1509,23 @@
       e.preventDefault();
       const entered = document.getElementById('super-admin-pass').value;
       const errEl = document.getElementById('super-admin-error');
-      const [enteredHash, expectedHash] = await Promise.all([
-        sha256Hex(entered),
-        sha256Hex(SUPER_ADMIN_KEY)
-      ]);
-      if (enteredHash !== expectedHash) {
-        errEl.textContent = 'Invalid Super Admin password.';
+      if (!firebaseAuth || !currentUser || currentUser.role !== 'admin') {
+        errEl.textContent = 'You must be signed in as Admin.';
         errEl.classList.remove('hidden');
         return;
       }
-      superAdminEnabled = true;
-      errEl.classList.add('hidden');
-      window.closeModal('modal-super-admin');
-      updateSuperAdminUI();
-      renderAdminDashboard();
-      showToast('Super Admin Mode enabled! Delete/remove controls are now visible.');
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, currentUser.email, entered);
+        superAdminEnabled = true;
+        errEl.classList.add('hidden');
+        window.closeModal('modal-super-admin');
+        updateSuperAdminUI();
+        renderAdminDashboard();
+        showToast('Super Admin Mode enabled! Delete/remove controls are now visible.');
+      } catch {
+        errEl.textContent = 'Invalid Admin password.';
+        errEl.classList.remove('hidden');
+      }
     });
 
     function playAdminAlertChime() {
@@ -1457,8 +1577,7 @@
       if (!currentUser || currentUser.role !== 'admin') return;
 
       const urgentOrders = (orders || []).filter(o =>
-        o.status === 'Awaiting Payment' ||
-        (o.status === 'Pending' && Number(o.budget || 0) >= 1000 && o.payment === 'COD')
+        isUrgentOrder(o) || getFifoEscalationInfo(o).overdue
       );
       const pendingIds = (users || []).filter(u =>
         u.role === 'customer' && !u.isVerified && u.idStatus === 'Pending' && u.idPhoto
@@ -1512,7 +1631,7 @@
         try { getAnalytics(app); } catch {}
         firebaseAuth = getAuth(app); db = getFirestore(app); storage = getStorage(app); usingCloud = true;
         const dot = document.getElementById('auth-sync-dot'), label = document.getElementById('auth-sync-label');
-        let unsubscribeState = null;
+        let unsubs = [];
 
         const setStatusUI = (online) => {
           if (!dot || !label) return;
@@ -1525,38 +1644,52 @@
           }
         };
 
+        const refreshFromCloud = () => {
+          saveLocal();
+          if (currentUser && currentUser.role !== 'admin') {
+            const fresh = state.users.find(u => u.id === currentUser.id);
+            if (fresh) currentUser = fresh;
+          }
+          renderActiveScreen();
+          checkAdminUrgentAlerts(state.orders, state.users);
+          if (activeChatOrderId) renderChatMessages();
+        };
+
         const startStateListener = () => {
           if (!db) return;
-          if (unsubscribeState) {
-            try { unsubscribeState(); } catch {}
-            unsubscribeState = null;
-          }
-          unsubscribeState = onSnapshot(doc(db, 'ipilmove', 'state'), (snap) => {
+          unsubs.forEach(fn => { try { fn(); } catch {} });
+          unsubs = [];
+
+          // 1. Settings listener (baseFee & riderSplit)
+          unsubs.push(onSnapshot(doc(db, 'settings', 'config'), (snap) => {
             setStatusUI(true);
             if (snap.exists()) {
-              const data = snap.data() || {};
-              state = {
-                riderSplit: typeof data.riderSplit === 'number' ? data.riderSplit : 0.8,
-                baseFee: typeof data.baseFee === 'number' ? data.baseFee : BASE_FEE,
-                users: Array.isArray(data.users) ? data.users : [],
-                orders: Array.isArray(data.orders) ? data.orders : []
-              };
-              saveLocal();
-              if (currentUser && currentUser.role !== 'admin') {
-                const fresh = state.users.find(u => u.id === currentUser.id);
-                if (fresh) currentUser = fresh;
-              }
-              renderActiveScreen();
-              checkAdminUrgentAlerts(state.orders, state.users);
-              if (activeChatOrderId) renderChatMessages();
-            } else { syncStateToCloud(); }
-          }, (err) => {
-            console.warn('Firestore snapshot error:', err.message);
-            setStatusUI(false);
-            if (navigator.onLine) {
-              setTimeout(() => ensureCloudConnectionFn?.(), 5000);
+              const d = snap.data() || {};
+              if (typeof d.riderSplit === 'number') state.riderSplit = d.riderSplit;
+              if (typeof d.baseFee === 'number') state.baseFee = d.baseFee;
+            } else {
+              saveSettings({ riderSplit: state.riderSplit || 0.8, baseFee: state.baseFee || BASE_FEE });
             }
-          });
+            refreshFromCloud();
+          }, (err) => { console.warn('settings snapshot:', err.message); setStatusUI(false); }));
+
+          // 2. Users collection listener
+          unsubs.push(onSnapshot(collection(db, 'users'), (snap) => {
+            setStatusUI(true);
+            state.users = snap.docs
+              .map(d => ({ ...d.data(), id: d.id }))
+              .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            refreshFromCloud();
+          }, (err) => { console.warn('users snapshot:', err.message); setStatusUI(false); }));
+
+          // 3. Orders collection listener
+          unsubs.push(onSnapshot(collection(db, 'orders'), (snap) => {
+            setStatusUI(true);
+            state.orders = snap.docs
+              .map(d => ({ ...d.data(), id: d.id }))
+              .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            refreshFromCloud();
+          }, (err) => { console.warn('orders snapshot:', err.message); setStatusUI(false); }));
         };
 
         const ensureCloudConnection = async () => {
@@ -1726,7 +1859,7 @@
           await updatePassword(firebaseAuth.currentUser, newPass);
         }
         delete user.password;
-        await syncStateToCloud();
+        await saveUser(user);
         window.closeModal('modal-forgot-password');
         document.getElementById('signin-identifier').value = user.phone;
         document.getElementById('signin-password').value = '';
@@ -1891,9 +2024,15 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
       if (!text) return;
       const o = state.orders.find(x => x.id === activeChatOrderId);
       if (!o) return;
+      const msg = { id: 'm-' + Date.now(), senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.role, text, date: new Date().toISOString() };
       if (!Array.isArray(o.messages)) o.messages = [];
-      o.messages.push({ id: 'm-' + Date.now(), senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.role, text, date: new Date().toISOString() });
-      input.value = ''; renderChatMessages(); await syncStateToCloud();
+      o.messages.push(msg);
+      input.value = '';
+      renderChatMessages();
+      saveLocal();
+      if (usingCloud && db) {
+        await updateDoc(doc(db, 'orders', o.id), { messages: arrayUnion(msg) });
+      }
     });
 
     // AUTH & ROUTING
@@ -1990,7 +2129,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
             await createUserWithEmailAndPassword(firebaseAuth, authEmail, pass);
             found.authEmail = authEmail;
             delete found.password;
-            await syncStateToCloud();
+            await saveUser(found);
           } catch {
             errEl.textContent = 'Account not found or wrong password.'; errEl.classList.remove('hidden'); return;
           }
@@ -2137,7 +2276,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         icon: 'check-circle-2'
       });
 
-      syncStateToCloud();
+      await saveUser(newUser);
 
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
@@ -2281,7 +2420,7 @@ function showToast(msg) { const t = document.getElementById('toast'); document.g
         icon: 'check-circle-2'
       });
 
-      syncStateToCloud();
+      await saveUser(newRider);
 
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
@@ -2835,6 +2974,7 @@ document.addEventListener('click', e => {
         createdAt: new Date().toISOString(),
         service: selectedService.name,
         customerId: currentUser.id,
+        authUid: firebaseAuth?.currentUser?.uid || currentUser.authUid || '',
         customerName: currentUser.name,
         phone: currentUser.phone,
         pickup: { ...pickupLatLng, address: pickupLatLng.label },
@@ -2880,7 +3020,7 @@ document.addEventListener('click', e => {
       calculateLivePricing();
       if (window.lucide) lucide.createIcons();
 
-      syncStateToCloud();
+      await saveOrder(order);
     });
     window.triggerCustomerIdUpload = () => {
       const input = document.createElement('input');
@@ -2898,7 +3038,7 @@ document.addEventListener('click', e => {
           u.idPhoto = idUrl;
           u.idStatus = 'Pending';
           currentUser = u;
-          await syncStateToCloud();
+          await saveUser(u);
           updateHighValueCODPrompt();
           showToast('Valid ID submitted (max 1 MB)! Admin will verify it once for your account.');
         }
@@ -3014,10 +3154,27 @@ document.addEventListener('click', e => {
         return;
       }
 
+      const cancelledAt = new Date().toISOString();
+      if (usingCloud && db) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const oRef = doc(db, 'orders', orderId);
+            const oSnap = await tx.get(oRef);
+            const st = oSnap.exists() ? oSnap.data().status : '';
+            if (st !== 'Pending' && st !== 'Awaiting Payment') {
+              throw new Error('LOCKED');
+            }
+            tx.update(oRef, { status: 'Cancelled', cancelledBy: 'customer', cancelledAt });
+          });
+        } catch (err) {
+          showToast(err.message === 'LOCKED' ? 'Too late — a rider just accepted this order!' : 'Could not cancel order.');
+          return;
+        }
+      }
       fresh.status = 'Cancelled';
       fresh.cancelledBy = 'customer';
-      fresh.cancelledAt = new Date().toISOString();
-      await syncStateToCloud();
+      fresh.cancelledAt = cancelledAt;
+      saveLocal();
       showToast(`Order ${orderId} has been cancelled.`);
       renderCustomerOrders();
     };
@@ -3026,7 +3183,7 @@ document.addEventListener('click', e => {
     window.toggleRiderOnline = async () => {
       if (!currentUser || currentUser.role !== 'rider') return;
       currentUser.isOnline = !currentUser.isOnline; const u = state.users.find(x => x.id === currentUser.id); if (u) u.isOnline = currentUser.isOnline;
-      await syncStateToCloud(); renderRiderDashboard();
+      await saveUser(u || currentUser); renderRiderDashboard();
     };
     window.toggleWalletHistory = () => document.getElementById('rider-wallet-history')?.classList.toggle('hidden');
     function renderRiderDashboard() {
@@ -3039,8 +3196,7 @@ document.addEventListener('click', e => {
         if (rider.isOnline) {
           rider.isOnline = false;
           const u = state.users.find(x => x.id === rider.id);
-          if (u) u.isOnline = false;
-          syncStateToCloud();
+          if (u) { u.isOnline = false; saveUser(u); }
         }
         onlineBtn.classList.add('hidden');
         const headingText = docAlerts.hasExpired ? 'Document Expired — Upload Required' : `Action Needed: ${escapeHtml(rider.status)}`;
@@ -3069,7 +3225,10 @@ document.addEventListener('click', e => {
       const orders = Array.isArray(state?.orders) ? state.orders : [];
       const myDelivered = orders.filter(o => o && o.riderId === rider.id && o.status === 'Delivered'), totalFares = myDelivered.reduce((s, o) => s + Number(o.deliveryFee || 0), 0);
       const myActive = orders.filter(o => o && o.riderId === rider.id && o.status !== 'Delivered');
-      const available = orders.filter(o => o && o.status === 'Pending');
+      const available = orders
+        .filter(o => o && o.status === 'Pending')
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      const firstFifoOrderId = available.find(o => !isUrgentOrder(o))?.id || null;
       wrap.innerHTML = `
         ${warningBannerHtml}
         <div class="rounded-3xl p-4 sm:p-5 border ${walletBal < 20 ? 'bg-rose-950/30 border-rose-500/40' : 'bg-gradient-to-br from-slate-900 to-emerald-950/40 border-emerald-500/40'} space-y-3">
@@ -3101,23 +3260,28 @@ document.addEventListener('click', e => {
             </div>`;
           }).join('') : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">No active deliveries.</div>`}
         </div>
-        <div class="space-y-3"><h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Available Orders (${available.length})</h3>
-          ${available.length ? available.map(o => {
+        <div class="space-y-3"><h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Available Orders — FIFO Queue (${available.length})</h3>
+          ${available.length ? available.map((o, idx) => {
             const cn = getOrderCommission(o);
             const urgent = isUrgentOrder(o);
-            const ok = !urgent && rider.isOnline && walletBal >= cn;
-            return `<div class="bg-slate-900 border ${urgent ? 'border-rose-500/40' : 'border-slate-800'} rounded-2xl p-4 space-y-2.5">
+            const isFirst = !urgent && o.id === firstFifoOrderId;
+            const ok = isFirst && rider.isOnline && walletBal >= cn;
+            return `<div class="bg-slate-900 border ${urgent ? 'border-rose-500/40' : isFirst ? 'border-emerald-500/50' : 'border-slate-800 opacity-75'} rounded-2xl p-4 space-y-2.5">
               <div class="flex justify-between items-start gap-2">
                 <div>
-                  <span class="text-sm font-extrabold text-white">${o.id} • ${o.service}</span>
-                  ${urgent ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">Awaiting Admin Verification</div>` : ''}
+                  <span class="text-sm font-extrabold text-white">#${idx + 1} • ${o.id} • ${o.service}</span>
+                  ${urgent
+                    ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">Awaiting Admin Verification</div>`
+                    : isFirst
+                    ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">First in Line (Accept Next)</div>`
+                    : `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-slate-800 text-slate-400 border border-slate-700">In Queue — Accept Oldest First</div>`}
                 </div>
                 <span class="text-xs font-extrabold text-emerald-400">Earn ${formatPHP(o.deliveryFee*split)}</span>
               </div>
               <p class="text-xs text-slate-300">${escapeHtml(o.pickup.label)} → ${escapeHtml(o.dropoff.label)}: ${escapeHtml(o.details)}</p>
               <div class="flex justify-between items-center pt-2 border-t border-slate-800">
                 <span class="text-[11px] text-slate-400">Fee: ${formatPHP(cn)}</span>
-                <button ${ok?'':'disabled'} onclick="window.riderAcceptOrder('${o.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${ok?'bg-orange-500 text-slate-950':'bg-slate-800 text-slate-500 cursor-not-allowed'}">${urgent ? 'Locked (Verification)' : walletBal<cn ? 'Low Wallet' : 'Accept Order'}</button>
+                <button ${ok?'':'disabled'} onclick="window.riderAcceptOrder('${o.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${ok?'bg-orange-500 text-slate-950':'bg-slate-800 text-slate-500 cursor-not-allowed'}">${urgent ? 'Locked (Verification)' : !isFirst ? 'Waiting in Queue' : walletBal<cn ? 'Low Wallet' : 'Accept Order'}</button>
               </div>
             </div>`;
           }).join('') : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-center text-xs text-slate-400">No pending orders.</div>`}
@@ -3225,7 +3389,7 @@ document.addEventListener('click', e => {
         u.isOnline = false;
         u.adminNote = '';
         u.resubmittedAt = new Date().toISOString();
-        await syncStateToCloud();
+        await saveUser(u);
         showToast('Documents resubmitted! Your application is back in the Pending queue.');
         renderRiderDashboard();
       });
@@ -3237,6 +3401,14 @@ document.addEventListener('click', e => {
       const o = state.orders.find(x => x.id === orderId); if (!o || o.status !== 'Pending') return;
       if (isUrgentOrder(o)) {
         showToast('This order is locked pending Admin verification.');
+        return;
+      }
+      const firstFifoOrder = state.orders
+        .filter(x => x && x.status === 'Pending' && !isUrgentOrder(x))
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''))[0];
+      if (firstFifoOrder && firstFifoOrder.id !== o.id) {
+        showToast(`Please accept the oldest order (${firstFifoOrder.id}) first.`);
+        renderRiderDashboard();
         return;
       }
       const r = state.users.find(u => u.id === currentUser.id) || currentUser;
@@ -3259,7 +3431,26 @@ document.addEventListener('click', e => {
       });
       if (!ok) return;
 
-      o.status = 'Accepted'; o.riderId = r.id; o.riderName = r.name; await syncStateToCloud(); showToast(`Accepted ${orderId}!`); renderRiderDashboard();
+      if (usingCloud && db) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const oRef = doc(db, 'orders', orderId);
+            const oSnap = await tx.get(oRef);
+            if (!oSnap.exists() || oSnap.data().status !== 'Pending') {
+              throw new Error('TAKEN');
+            }
+            const riderAuthUid = firebaseAuth?.currentUser?.uid || r.authUid || '';
+            tx.update(oRef, { status: 'Accepted', riderId: r.id, riderName: r.name, riderAuthUid });
+          });
+        } catch (err) {
+          showToast(err.message === 'TAKEN' ? 'Too late — another rider already accepted this order!' : 'Could not accept order. Please try again.');
+          return;
+        }
+      }
+      o.status = 'Accepted'; o.riderId = r.id; o.riderName = r.name; o.riderAuthUid = firebaseAuth?.currentUser?.uid || r.authUid || '';
+      saveLocal();
+      showToast(`Accepted ${orderId}!`);
+      renderRiderDashboard();
     };
 
     function updateOnTheWayPreview() {
@@ -3340,7 +3531,7 @@ document.addEventListener('click', e => {
 
       pendingOnTheWayOrderId = null;
       window.closeModal('modal-on-the-way');
-      await syncStateToCloud();
+      await saveOrder(o);
       showToast(`${o.id} → On the Way (Actual: ${formatPHP(actualTotal)})`);
       renderRiderDashboard();
     });
@@ -3366,8 +3557,8 @@ document.addEventListener('click', e => {
       });
       if (!ok) return;
 
-      o.status = next; if (isDelivered) deductCommissionForOrder(o);
-      await syncStateToCloud(); showToast(`${orderId} → ${next}`); renderRiderDashboard();
+      o.status = next; await saveOrder(o); if (isDelivered) await deductCommissionForOrder(o);
+      showToast(`${orderId} → ${next}`); renderRiderDashboard();
     };
 
     // ADMIN DASHBOARD
@@ -3399,7 +3590,18 @@ document.addEventListener('click', e => {
         d.innerHTML = `<div class="flex justify-between"><span class="text-slate-400">Rider</span><span class="font-bold text-white">${r.name}</span></div><div class="flex justify-between"><span class="text-slate-400">Previous</span><span class="text-slate-300">${formatPHP(prev)}</span></div><div class="flex justify-between"><span class="text-slate-400">Added</span><span class="font-extrabold text-emerald-400">+${formatPHP(amount)}</span></div><div class="border-t border-slate-800 pt-2 flex justify-between"><span class="font-bold text-slate-300">New Balance</span><span class="font-extrabold text-emerald-400">${formatPHP(next)}</span></div>`;
         sm.classList.remove('hidden'); sm.classList.add('flex'); if (window.lucide) lucide.createIcons();
       }
-      syncStateToCloud();
+      if (usingCloud && db) {
+        runTransaction(db, async (tx) => {
+          const rRef = doc(db, 'users', r.id);
+          const rSnap = await tx.get(rRef);
+          const curBal = Number(rSnap.exists() ? (rSnap.data().walletBalance || 0) : 0);
+          const newBal = Number((curBal + amount).toFixed(2));
+          tx.update(rRef, {
+            walletBalance: newBal,
+            walletHistory: arrayUnion({ type: 'topup', amount, note: note || 'Admin Top Up', date: new Date().toISOString() })
+          });
+        }).catch(err => console.warn('topup tx:', err.message));
+      }
     });
     function renderAdminDashboard() {
       updateSuperAdminUI();
@@ -3482,25 +3684,27 @@ document.addEventListener('click', e => {
         </div>
       `; }).join('') : `<div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No riders in "${adminRiderFilter}".</div>`;
       const urgentOrdersList = state.orders.filter(o =>
-        o.status === 'Awaiting Payment' ||
-        (o.status === 'Pending' && Number(o.budget || 0) >= 1000 && o.payment === 'COD')
+        isUrgentOrder(o) || getFifoEscalationInfo(o).overdue
       );
       const urgentWrap = document.getElementById('admin-urgent-list');
       if (urgentWrap) {
         urgentWrap.innerHTML = urgentOrdersList.length ? urgentOrdersList.map(o => {
           const p = getOrderPricingSummary(o);
           const isEwallet = o.status === 'Awaiting Payment';
+          const fifoInfo = getFifoEscalationInfo(o);
+          const isFifoOverdue = !isUrgentOrder(o) && fifoInfo.overdue;
           return `
-            <div class="bg-slate-900 border ${isEwallet ? 'border-cyan-500/50' : 'border-amber-500/50'} rounded-3xl p-5 space-y-3">
+            <div class="bg-slate-900 border ${isFifoOverdue ? 'border-rose-500/60' : isEwallet ? 'border-cyan-500/50' : 'border-amber-500/50'} rounded-3xl p-5 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="text-base font-extrabold text-white">${o.id} • ${escapeHtml(o.service)}</h3>
                   <p class="text-xs text-slate-400">${escapeHtml(o.customerName)} • ${escapeHtml(o.phone || 'No phone')}</p>
                 </div>
-                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${isEwallet ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
-                  ${isEwallet ? `${escapeHtml(o.payment)} Payment Proof` : 'High-Value COD (₱1,000+)'}
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${isFifoOverdue ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' : isEwallet ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                  ${isFifoOverdue ? `Unaccepted (${fifoInfo.minutesWait}m)` : isEwallet ? `${escapeHtml(o.payment)} Payment Proof` : 'High-Value COD (₱1,000+)'}
                 </span>
               </div>
+              ${isFifoOverdue ? `<p class="text-[11px] font-semibold text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl px-3 py-2">⏱ ${escapeHtml(fifoInfo.reason)}</p>` : ''}
               <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs space-y-1">
                 <p class="text-slate-300"><span class="text-slate-400">Route:</span> ${escapeHtml(o.pickup?.label || '—')} → ${escapeHtml(o.dropoff?.label || '—')}</p>
                 <p class="text-slate-300"><span class="text-slate-400">Fee / Est. Total:</span> <strong class="text-emerald-400">${formatPHP(o.deliveryFee)}</strong> • <strong class="text-orange-400">${formatPHP(p.estimatedTotal)}</strong></p>
@@ -3513,7 +3717,9 @@ document.addEventListener('click', e => {
                 </button>
               ` : ''}
               <div class="flex gap-2">
-                ${isEwallet
+                ${isFifoOverdue
+                  ? `<button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Accepted')" class="flex-1 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition">Accept &amp; Assign Rider</button>`
+                  : isEwallet
                   ? `<button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Pending')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">Approve Payment &amp; Dispatch</button>`
                   : `<button type="button" onclick="window.switchAdminTab('customers')" class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs transition">Check Customer ID</button>`}
                 <button type="button" onclick="window.adminUpdateOrderStatus('${o.id}','Cancelled')" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs transition">Cancel</button>
@@ -3646,7 +3852,7 @@ document.addEventListener('click', e => {
       });
       if (!ok) return;
       state.orders = state.orders.filter(x => x.id !== orderId);
-      await syncStateToCloud();
+      await deleteOrderDoc(orderId);
       showToast(`Order ${orderId} deleted.`);
       renderAdminDashboard();
     };
@@ -3668,7 +3874,7 @@ document.addEventListener('click', e => {
       });
       if (!ok) return;
       state.users = state.users.filter(x => x.id !== userId);
-      await syncStateToCloud();
+      await deleteUserDoc(userId);
       showToast(`Removed ${u.name}.`);
       renderAdminDashboard();
     };
@@ -3679,7 +3885,7 @@ document.addEventListener('click', e => {
       u.isVerified = true;
       u.idStatus = 'Verified';
       u.verifiedAt = new Date().toISOString();
-      await syncStateToCloud();
+      await saveUser(u);
       showToast(`${u.name} verified permanently!`);
       renderAdminDashboard();
     };
@@ -3697,7 +3903,7 @@ document.addEventListener('click', e => {
         u.status = 'Appeal Rejected';
         u.isBlacklisted = true;
       }
-      await syncStateToCloud();
+      await saveUser(u);
       showToast(`${u.name}'s appeal ${approve ? 'approved (permanent record saved)!' : 'rejected.'}`);
       renderAdminDashboard();
     };
@@ -3705,7 +3911,7 @@ document.addEventListener('click', e => {
       const u = state.users.find(x => x.id === id);
       if (!u) return;
       u.isBlacklisted = !u.isBlacklisted;
-      await syncStateToCloud();
+      await saveUser(u);
       showToast(`${u.name} ${u.isBlacklisted ? 'blacklisted.' : 'restored.'}`);
       renderAdminDashboard();
     };
@@ -3718,7 +3924,8 @@ document.addEventListener('click', e => {
         if (u.cancelCount >= 3) u.isBlacklisted = true;
       }
       o.status = 'Cancelled';
-      await syncStateToCloud();
+      if (u) await saveUser(u);
+      await saveOrder(o);
       showToast(`Recorded no-show (${u?.cancelCount || 1}/3).`);
       renderAdminDashboard();
     };
@@ -3728,7 +3935,7 @@ document.addEventListener('click', e => {
       const newOrcr = document.getElementById(`adm-orcr-exp-${id}`)?.value;
       if (newLic) r.licenseExp = newLic;
       if (newOrcr) r.orcrExp = newOrcr;
-      await syncStateToCloud();
+      await saveUser(r);
       showToast(`Updated validity dates for ${r.name}.`);
       renderAdminDashboard();
     };
@@ -3750,7 +3957,7 @@ document.addEventListener('click', e => {
       if (!ok) return;
       if (newLic) r.licenseExp = newLic;
       if (newOrcr) r.orcrExp = newOrcr;
-      r.status = 'Approved'; r.adminNote = ''; await syncStateToCloud(); showToast(`${r.name} approved!`); renderAdminDashboard();
+      r.status = 'Approved'; r.adminNote = ''; await saveUser(r); showToast(`${r.name} approved!`); renderAdminDashboard();
     };
     window.adminSuspendRider = async id => {
       const r = state.users.find(u => u.id === id); if (!r) return;
@@ -3762,7 +3969,7 @@ document.addEventListener('click', e => {
         icon: 'alert-triangle'
       });
       if (!ok) return;
-      r.status = 'Action Needed / Expired'; r.isOnline = false; await syncStateToCloud(); showToast(`${r.name} suspended.`); renderAdminDashboard();
+      r.status = 'Action Needed / Expired'; r.isOnline = false; await saveUser(r); showToast(`${r.name} suspended.`); renderAdminDashboard();
     };
     window.openRejectModal = id => {
       rejectTargetRiderId = id;
@@ -3785,7 +3992,7 @@ document.addEventListener('click', e => {
       window.closeModal('modal-reject');
       document.getElementById('reject-reason-input').value = '';
       renderAdminDashboard();
-      syncStateToCloud();
+      await saveUser(r);
 
       await showConfirm({
         title: 'Rejection Note Sent!',
@@ -3841,9 +4048,11 @@ document.addEventListener('click', e => {
 
         document.getElementById('assign-order-meta').textContent = `${o.id} • ${o.service} • ${o.customerName}`;
         const riderSelect = document.getElementById('assign-rider-select');
-        riderSelect.innerHTML = activeRiders.map(r =>
-          `<option value="${r.id}" ${o.riderId === r.id ? 'selected' : ''}>${r.isOnline ? '🟢' : '⚪'} ${escapeHtml(r.name)} (${escapeHtml(r.plateNumber || 'No plate')}) — Wallet: ${formatPHP(getRiderBalance(r))}</option>`
-        ).join('');
+        riderSelect.innerHTML = activeRiders.map(r => {
+          const activeCnt = getOrderActiveCountForRider(r.id);
+          const loadLabel = activeCnt > 0 ? `${activeCnt} active` : 'Idle';
+          return `<option value="${r.id}" ${o.riderId === r.id ? 'selected' : ''}>${r.isOnline ? '🟢' : '⚪'} ${escapeHtml(r.name)} (${loadLabel}) • ${escapeHtml(r.plateNumber || 'No plate')} — Wallet: ${formatPHP(getRiderBalance(r))}</option>`;
+        }).join('');
         document.getElementById('assign-rider-note').textContent = `Commission fee for this order: ${formatPHP(getOrderCommission(o))}. Selecting a rider will assign and mark the order as Accepted.`;
 
         const m = document.getElementById('modal-assign-rider');
@@ -3862,8 +4071,8 @@ document.addEventListener('click', e => {
       });
       if (!ok) { if (selectEl) selectEl.value = o.status; return; }
       o.status = status;
-      if (status === 'Delivered') deductCommissionForOrder(o);
-      await syncStateToCloud();
+      await saveOrder(o);
+      if (status === 'Delivered') await deductCommissionForOrder(o);
       showToast(`${orderId} → ${status}`);
       renderAdminDashboard();
     };
@@ -3878,12 +4087,13 @@ document.addEventListener('click', e => {
       o.status = 'Accepted';
       o.riderId = r.id;
       o.riderName = r.name;
+      o.riderAuthUid = r.authUid || '';
 
       pendingAssignOrderId = null;
       pendingAssignSelectEl = null;
       window.closeModal('modal-assign-rider');
 
-      await syncStateToCloud();
+      await saveOrder(o);
       showToast(`${o.id} assigned to ${r.name} (Accepted)!`);
       renderAdminDashboard();
     });
@@ -3899,7 +4109,7 @@ document.addEventListener('click', e => {
         icon: 'percent'
       });
       if (!ok) { e.target.value = String(prev); return; }
-      state.riderSplit = next; await syncStateToCloud(); showToast('Commission split updated.'); renderAdminDashboard();
+      state.riderSplit = next; await saveSettings({ riderSplit: next }); showToast('Commission split updated.'); renderAdminDashboard();
     });
 
     window.adminSaveBaseFee = async () => {
@@ -3926,7 +4136,7 @@ document.addEventListener('click', e => {
         return;
       }
       state.baseFee = next;
-      await syncStateToCloud();
+      await saveSettings({ baseFee: next });
       calculateLivePricing();
       showToast(`Base delivery fee updated to ₱${next}.`);
     };
